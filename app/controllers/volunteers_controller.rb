@@ -15,13 +15,13 @@ class VolunteersController < ApplicationController
   def restore_access
     authorize @volunteer
     set_access_revoked_at(nil)
-    redirect_to volunteers_path, notice: "#{@volunteer.name.presence || @volunteer.email} can log in again."
+    redirect_to @volunteer, notice: "#{@volunteer.name.presence || @volunteer.email} can log in again."
   end
 
   def revoke_access
     authorize @volunteer
     set_access_revoked_at(Time.current)
-    redirect_to volunteers_path, notice: "#{@volunteer.name.presence || @volunteer.email} can no longer log in."
+    redirect_to @volunteer, notice: "#{@volunteer.name.presence || @volunteer.email} can no longer log in."
   end
 
   def dashboard

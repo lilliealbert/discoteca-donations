@@ -96,7 +96,7 @@ Migrations run automatically in the release phase. Keep a single Puma process (`
 
 ### Volunteer accounts
 
-Anyone can sign up and start helping right away. Admins should look over the Volunteers page now and then, and use "Revoke access" on any account they don't recognize; it takes effect immediately and can be undone. To make someone an admin: `heroku run rails runner 'Volunteer.find_by!(email: "...").update_columns(admin: true)'`
+Anyone can sign up and start helping right away. Admins should look over the Volunteers page now and then, and open any account they don't recognize and click "Revoke access"; it takes effect immediately and can be undone. To make someone an admin: `heroku run rails runner 'Volunteer.find_by!(email: "...").update_columns(admin: true)'`
 
 ## Running Tests
 

@@ -88,11 +88,6 @@
                   <%= link_to volunteer_path(volunteer), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" do %>
                     View<span class="sr-only">, <%= volunteer.name.presence || volunteer&.email %></span>
                   <% end %>
-                  <% if volunteer.access_revoked? %>
-                    <%= button_to "Restore access", restore_access_volunteer_path(volunteer), method: :patch, class: "mt-1 text-sm font-medium text-green-700 hover:text-green-600 cursor-pointer" %>
-                  <% elsif policy(volunteer).revoke_access? %>
-                    <%= button_to "Revoke access", revoke_access_volunteer_path(volunteer), method: :patch, data: { turbo_confirm: "Stop #{volunteer.email} from logging in?" }, class: "mt-1 text-sm font-medium text-red-600 hover:text-red-500 cursor-pointer" %>
-                  <% end %>
                 </td>
               </tr>
             <% end %>

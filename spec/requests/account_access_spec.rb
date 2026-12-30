@@ -46,19 +46,25 @@ RSpec.describe "Account access", type: :request do
     expect(response).to redirect_to(new_volunteer_session_path)
   end
 
-  it "lets admins revoke and restore access" do
-    volunteer
+  it "lets admins revoke and restore access from the volunteer's page" do
     log_in(admin)
-    get volunteers_path
+    get volunteer_path(volunteer)
     expect(response.body).to include("Revoke access")
 
     patch revoke_access_volunteer_path(volunteer)
     expect(volunteer.reload).to be_access_revoked
-    get volunteers_path
+    expect(response).to redirect_to(volunteer_path(volunteer))
+    follow_redirect!
     expect(response.body).to include("Restore access")
 
     patch restore_access_volunteer_path(volunteer)
     expect(volunteer.reload).not_to be_access_revoked
+  end
+
+  it "doesn't show volunteers the access button on their own page" do
+    log_in(volunteer)
+    get volunteer_path(volunteer)
+    expect(response.body).not_to include("Revoke access")
   end
 
   it "can revoke an older account that has no name" do
