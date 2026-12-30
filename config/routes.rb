@@ -1,5 +1,9 @@
 Rails.application.routes.draw do
-  devise_for :volunteers, controllers: { registrations: "volunteers/registrations" }
+  devise_for :volunteers, controllers: {
+    registrations: "volunteers/registrations",
+    sessions: "volunteers/sessions",
+    passwords: "volunteers/passwords"
+  }
   resources :events, only: [:index, :show] do
     resources :donations, only: [:index]
     get "auction_listings/export", to: "auction_listings#export", as: :export_auction_listings
@@ -7,7 +11,12 @@ Rails.application.routes.draw do
     get "export_donations", to: "events#export_donations", as: :export_donations
   end
   resources :donors, only: [:index, :show, :edit, :update]
-  resources :volunteers, only: [:index, :show]
+  resources :volunteers, only: [:index, :show] do
+    member do
+      patch :revoke_access
+      patch :restore_access
+    end
+  end
   resources :donation_requests, only: [:show, :new, :create, :edit, :update] do
     collection do
       get :offered

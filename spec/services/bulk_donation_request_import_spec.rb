@@ -13,7 +13,7 @@ describe BulkDonationRequestImport do
     end
     file.rewind
     Donor.create(name: "Abada Capoeira", primary_contact: 'Tamara McDonald')
-    Volunteer.create!(email: "beep@boop.bop", password: "asdfasdf", password_confirmation: "asdfasdf", name: "Cool Dude")
+    Volunteer.create!(email: "beep@boop.bop", password: "asdfasdfasdf", password_confirmation: "asdfasdfasdf", name: "Cool Dude")
   end
 
   after do
@@ -29,6 +29,21 @@ describe BulkDonationRequestImport do
     expect(acrosports.donation_requests.last.notes).to eq("2025 Donation: Acro fun night $50 value")
     abada = Donor.where(name: "Abada Capoeira").first
     expect(abada.primary_contact).to eq('Tamara McDonald - office manager')
+  end
+
+  it "skips blank rows" do
+    File.write(file.path, "\n,,\n", mode: "a")
+    file.rewind
+    expect { described_class.new(file, Event.create(name: "Cool Auction").id, "").import }.to change(DonationRequest, :count).by(3)
+  end
+
+  it "imports nothing and names the row when one is invalid" do
+    File.write(file.path, "Bad Badger,,,,N/A\n", mode: "a")
+    file.rewind
+    expect { described_class.new(file, Event.create(name: "Cool Auction").id, "").import }
+      .to raise_error(/Row 5 \(Bad Badger\).*Nothing was imported/)
+    expect(Donor.pluck(:name)).to eq(["Abada Capoeira"])
+    expect(DonationRequest.count).to eq(0)
   end
 
   context "if a volunteer email is listed" do

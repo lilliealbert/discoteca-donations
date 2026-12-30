@@ -14,7 +14,7 @@ class EventsController < ApplicationController
 
   def export_donation_requests
     @event = Event.find(params[:event_id])
-    authorize @event, :show?
+    authorize @event, :export?
 
     donation_requests = @event.donation_requests.includes(:donor, :volunteer)
 
@@ -27,7 +27,7 @@ class EventsController < ApplicationController
       ]
 
       donation_requests.each do |request|
-        csv << [
+        csv << CsvSafe.row([
           request.donor.name,
           request.donor.donor_type&.humanize,
           request.donor.email_address,
@@ -39,7 +39,7 @@ class EventsController < ApplicationController
           request.volunteer&.email,
           request.request_status&.humanize,
           request.notes
-        ]
+        ])
       end
     end
 
@@ -50,7 +50,7 @@ class EventsController < ApplicationController
 
   def export_donations
     @event = Event.find(params[:event_id])
-    authorize @event, :show?
+    authorize @event, :export?
 
     donations = @event.donations.includes(:donor, :volunteer, :donation_request)
 
@@ -65,7 +65,7 @@ class EventsController < ApplicationController
       ]
 
       donations.each do |donation|
-        csv << [
+        csv << CsvSafe.row([
           donation.donor.name,
           donation.donor.donor_type&.humanize,
           donation.donor.email_address,
@@ -81,7 +81,7 @@ class EventsController < ApplicationController
           donation.notes,
           donation.fine_print,
           donation.donation_request&.request_status&.humanize
-        ]
+        ])
       end
     end
 

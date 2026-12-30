@@ -5,8 +5,8 @@ This project uses ClaudeOnRails to create an intelligent swarm of AI agents spec
 ## Project Overview
 
 - **Application**: DiscotecaDonations
-- **Rails Version**: 8.1.2
-- **Ruby Version**: 3.2.2
+- **Rails Version**: 8.1.4.1
+- **Ruby Version**: 3.4.13
 - **Type**: Full-stack Rails application
 - **Test Framework**: RSpec
 

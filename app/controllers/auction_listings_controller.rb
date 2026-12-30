@@ -6,7 +6,7 @@ class AuctionListingsController < ApplicationController
 
   def export
     @event = Event.find(params[:event_id])
-    authorize Donation, :index?
+    authorize @event, :export?
 
     listing_ids = AuctionListing.joins(:donation)
                                 .where(donations: { event_id: @event.id })
@@ -24,18 +24,18 @@ class AuctionListingsController < ApplicationController
         quantity.times do |i|
           title = if quantity > 1
                     "(#{i + 1}/#{quantity}) #{listing.title}"
-                  else
+          else
                     listing.title
-                  end
+          end
 
-          csv << [
+          csv << CsvSafe.row([
             title,
             listing.category,
             listing.estimated_value,
             listing.starting_bid,
             listing.short_description,
             listing.long_description
-          ]
+          ])
         end
       end
     end

@@ -31,9 +31,9 @@ A Rails application for managing donation collection and auction listings for sc
 
 ## Requirements
 
-- Ruby 3.2.2
+- Ruby 3.4.13
 - PostgreSQL
-- Node.js 25.x
+- Node.js 24.x
 - Anthropic API key (for AI listing generation)
 
 ## Development Setup
@@ -83,6 +83,20 @@ bin/dev
 ```
 
 This starts the Rails server along with asset watchers for JavaScript and CSS.
+
+## Deploying to Heroku
+
+The master key and `secret_key_base` were rotated in December 2026; the old ones are in public git history and must not be reused. Before the first deploy after that:
+
+1. `heroku config:set RAILS_MASTER_KEY="$(cat config/master.key)"`
+2. If `SECRET_KEY_BASE` is set on Heroku, it overrides the credentials file. Replace it: `heroku config:set SECRET_KEY_BASE="$(bin/rails secret)"`
+3. `heroku config:set ANTHROPIC_API_KEY=...` with a new key
+
+Migrations run automatically in the release phase. Keep a single Puma process (`WEB_CONCURRENCY` unset), because rate limits are counted in memory.
+
+### Volunteer accounts
+
+Anyone can sign up and start helping right away. Admins should look over the Volunteers page now and then, and use "Revoke access" on any account they don't recognize; it takes effect immediately and can be undone. To make someone an admin: `heroku run rails runner 'Volunteer.find_by!(email: "...").update_columns(admin: true)'`
 
 ## Running Tests
 

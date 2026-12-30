@@ -1,4 +1,10 @@
 # Clear existing data
+# Deletes everything and creates accounts with a well-known password.
+unless Rails.env.development?
+  puts "Skipping seeds: development only."
+  return
+end
+
 puts "Clearing existing data..."
 Donation.destroy_all
 DonationRequest.destroy_all
@@ -16,7 +22,7 @@ volunteers = [
   { email: "peridot@crystalgems.com", password: "password123" },
   { email: "lapis@crystalgems.com", password: "password123" }
 ].map do |attrs|
-  Volunteer.create!(attrs)
+  Volunteer.create!(attrs.merge(name: attrs[:email].split("@").first.capitalize))
 end
 
 # Create Events

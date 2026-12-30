@@ -80,7 +80,7 @@
             <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-center">
               <%= f.label :website, "Website", class: "text-sm font-medium text-gray-500" %>
               <div class="mt-1 sm:col-span-2 sm:mt-0">
-                <%= f.url_field :website, class: "block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm px-3 py-2", placeholder: "https://example.com" %>
+                <%= f.text_field :website, inputmode: "url", class: "block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm px-3 py-2", placeholder: "https://example.com" %>
               </div>
             </div>
 

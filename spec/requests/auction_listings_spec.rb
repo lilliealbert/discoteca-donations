@@ -271,8 +271,8 @@ RSpec.describe "AuctionListings", type: :request do
       )
     end
 
-    context "as a signed-in volunteer" do
-      before { sign_in volunteer, scope: :volunteer }
+    context "as an admin" do
+      before { sign_in admin, scope: :volunteer }
 
       it "exports only ready_for_export listings as CSV" do
         get event_export_auction_listings_path(event)

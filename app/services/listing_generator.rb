@@ -9,21 +9,21 @@ class ListingGenerator
     - Use emojis, but not too many
     - Highlight unique value and experiences
     - Use active voice
-    - For short_description: MUST be 70 characters or less, highlight one supporting detail not obvious from the title (it's a subheader). Start with English version, then a separator character, then the Spanish version 
+    - For short_description: MUST be 70 characters or less, highlight one supporting detail not obvious from the title (it's a subheader). Start with English version, then a separator character, then the Spanish version#{' '}
     - For long_description: 2-4 sentences, include all relevant details + fine print. After the paragraph selling the item (which should end with the organization's website), include the fine print in bullet-point format after "Fine print:\n". Format with a blank line, then "--", then another blank line between languages, like this:
 
       English description here.
-      
+    #{'  '}
       Learn more at: organization URL
-      
+    #{'  '}
       --
 
       Spanish description here.
-      
+    #{'  '}
       Más información en: URL
 
-      --      
-      
+      --#{'      '}
+    #{'  '}
       Fine Print:
       - Detail 1
       - Detail 2

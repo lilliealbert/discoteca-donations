@@ -221,7 +221,8 @@ function DonationRequestForm({ donors, events, csrfToken, formAction, selectedEv
             <label className={labelClasses}>Website</label>
             <div className="mt-1 sm:col-span-2 sm:mt-0">
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 value={newDonor.website}
                 onChange={(e) => handleNewDonorChange('website', e.target.value)}
                 className={inputClasses}

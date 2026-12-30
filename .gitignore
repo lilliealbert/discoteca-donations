@@ -64,3 +64,7 @@ yarn-debug.log*
 # ClaudeOnRails
 .claude-on-rails/sessions/
 swarm.log
+
+# Encryption keys
+/config/*.key
+/config/credentials/*.key

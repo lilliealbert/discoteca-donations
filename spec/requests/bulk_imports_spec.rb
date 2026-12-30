@@ -48,6 +48,18 @@ RSpec.describe "BulkImports", type: :request do
       expect(donation_request.event).to eq(event)
     end
 
+    it "handles accents and a byte order mark, as Excel exports them" do
+      File.binwrite(file.path, "\uFEFFName,Contact,Email,Phone,Website\nCafé Olé,,,,café.com\n")
+      post bulk_imports_path, params: { event_id: event.id, file: Rack::Test::UploadedFile.new(file.path, "text/csv") }
+      expect(Donor.last).to have_attributes(name: "Café Olé", website: "https://café.com")
+    end
+
+    it "explains when the file isn't UTF-8" do
+      File.binwrite(file.path, "Name\nCaf\xE9\n".b)
+      post bulk_imports_path, params: { event_id: event.id, file: Rack::Test::UploadedFile.new(file.path, "text/csv") }
+      expect(flash[:alert]).to include("isn't UTF-8")
+    end
+
     it "redirects with alert when no file provided" do
       post bulk_imports_path, params: { event_id: event.id }
 

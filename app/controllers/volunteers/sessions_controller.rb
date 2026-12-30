@@ -1,10 +1,6 @@
 class Volunteers::SessionsController < Devise::SessionsController
-  before_action :configure_sign_in_params, only: [:create]
+  include RateLimited
 
-  private
-
-  def configure_sign_in_params
-    params[:volunteer] ||= {}
-    params[:volunteer][:remember_me] = "1"
-  end
+  # Volunteers often share the school's IP address, so keep these generous.
+  limit_requests to: 20, within: 3.minutes, back_to: :new_volunteer_session_path, only: :create
 end

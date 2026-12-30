@@ -1,5 +1,8 @@
 class PublicOffersController < ApplicationController
+  include RateLimited
+
   skip_before_action :authenticate_volunteer!
+  limit_requests to: 20, within: 1.hour, back_to: :new_public_offer_path, only: :create
   layout "public"
 
   def new

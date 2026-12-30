@@ -2,7 +2,7 @@
   "name": "app",
   "private": true,
   "engines": {
-    "node": "25.x"
+    "node": "24.x"
   },
   "scripts": {
     "build": "esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets --loader:.jsx=jsx",
@@ -16,6 +16,6 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.0.0",
-    "esbuild": "^0.24.0"
+    "esbuild": "^0.28.2"
   }
 }

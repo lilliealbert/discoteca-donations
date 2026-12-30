@@ -44,6 +44,9 @@
                   <%= link_to volunteer_path(volunteer), class: "text-sm font-medium text-gray-900 hover:text-indigo-600" do %>
                     <%= volunteer.name.presence || "No name" %>
                   <% end %>
+                  <% if volunteer.access_revoked? %>
+                    <span class="ml-1 inline-flex items-center rounded-full bg-yellow-50 px-2 py-0.5 text-xs font-medium text-yellow-700 ring-1 ring-inset ring-yellow-600/20 whitespace-nowrap">Access revoked</span>
+                  <% end %>
                 </td>
                 <td class="px-6 py-5">
                   <%= link_to volunteer&.email, "mailto:#{volunteer&.email}", class: "text-sm text-indigo-600 hover:text-indigo-500" %>
@@ -84,6 +87,11 @@
                 <td class="py-5 pr-6 text-right">
                   <%= link_to volunteer_path(volunteer), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" do %>
                     View<span class="sr-only">, <%= volunteer.name.presence || volunteer&.email %></span>
+                  <% end %>
+                  <% if volunteer.access_revoked? %>
+                    <%= button_to "Restore access", restore_access_volunteer_path(volunteer), method: :patch, class: "mt-1 text-sm font-medium text-green-700 hover:text-green-600 cursor-pointer" %>
+                  <% elsif policy(volunteer).revoke_access? %>
+                    <%= button_to "Revoke access", revoke_access_volunteer_path(volunteer), method: :patch, data: { turbo_confirm: "Stop #{volunteer.email} from logging in?" }, class: "mt-1 text-sm font-medium text-red-600 hover:text-red-500 cursor-pointer" %>
                   <% end %>
                 </td>
               </tr>

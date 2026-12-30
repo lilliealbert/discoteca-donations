@@ -54,7 +54,7 @@
               </div>
             <% end %>
             <% if @donation_request.donor.website.present? %>
-              Website: <%= link_to @donation_request.donor.website, @donation_request.donor.website, class: "text-blue-600 underline hover:text-blue-500", target: "_blank" %><br />
+              Website: <%= website_link @donation_request.donor.website, class: "text-blue-600 underline hover:text-blue-500" %><br />
             <% end %>
             <% if @donation_request.donor.phone_number.present? %>
               Phone: <%= @donation_request.donor.phone_number %><br />
