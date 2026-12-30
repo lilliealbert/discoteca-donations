@@ -105,6 +105,14 @@
           </div>
         </div>
 
+        <div class="px-6 py-5 sm:grid sm:grid-cols-3 sm:gap-4">
+          <%= form.label :archived, class: "text-sm font-medium text-gray-500" %>
+          <div class="mt-1 sm:col-span-2 sm:mt-0 flex items-start gap-3">
+            <%= form.check_box :archived, class: "mt-0.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            <p class="text-sm text-gray-600">For businesses that have closed or staff who have left. Their history is kept, but they can't be added to new donation requests.</p>
+          </div>
+        </div>
+
         <div class="px-6 py-5 flex items-center justify-end gap-3">
           <%= link_to "Cancel", donor_path(@donor), class: "rounded-lg px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors" %>
           <%= form.submit "Save changes", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer" %>

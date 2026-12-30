@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { compareCells } from "../lib/compare_cells"
 
 export default class extends Controller {
   static targets = ["header", "body"]
@@ -73,29 +74,7 @@ export default class extends Controller {
 
       if (!aCell || !bCell) return 0
 
-      let aValue = this.getCellValue(aCell)
-      let bValue = this.getCellValue(bCell)
-
-      // Try to parse as numbers
-      const aNum = parseFloat(aValue.replace(/[^0-9.-]/g, ""))
-      const bNum = parseFloat(bValue.replace(/[^0-9.-]/g, ""))
-
-      if (!isNaN(aNum) && !isNaN(bNum)) {
-        return direction === "asc" ? aNum - bNum : bNum - aNum
-      }
-
-      // Try to parse as dates
-      const aDate = Date.parse(aValue)
-      const bDate = Date.parse(bValue)
-
-      if (!isNaN(aDate) && !isNaN(bDate)) {
-        return direction === "asc" ? aDate - bDate : bDate - aDate
-      }
-
-      // String comparison
-      return direction === "asc"
-        ? aValue.localeCompare(bValue)
-        : bValue.localeCompare(aValue)
+      return compareCells(this.getCellValue(aCell), this.getCellValue(bCell), direction)
     })
 
     // Re-append sorted rows

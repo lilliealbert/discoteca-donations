@@ -2,7 +2,9 @@ class DonorsController < ApplicationController
   before_action :set_donor, only: [:show, :edit, :update]
 
   def index
-    @donors = Donor.order(name: :asc)
+    @show_archived = params[:archived].present?
+    @donors = (@show_archived ? Donor.archived : Donor.active).order(name: :asc)
+    @archived_count = Donor.archived.count
   end
 
   def show
@@ -30,6 +32,6 @@ class DonorsController < ApplicationController
   end
 
   def donor_params
-    params.require(:donor).permit(:name, :donor_type, :email_address, :phone_number, :website, :primary_contact, :relationship_to_teca, :notes)
+    params.require(:donor).permit(:name, :donor_type, :email_address, :phone_number, :website, :primary_contact, :relationship_to_teca, :notes, :archived)
   end
 end

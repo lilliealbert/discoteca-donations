@@ -17,6 +17,15 @@
         </p>
       </header>
 
+      <%# The form component reads these when a submission is rejected. %>
+      <% if @donation_request.errors.any? %>
+        <ul class="px-6 py-5 list-disc list-inside text-sm text-red-700">
+          <% @donation_request.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+
       <div
         data-donation-request-form
         data-donors="<%= @donors.map { |d| { id: d.id, name: d.name } }.to_json %>"

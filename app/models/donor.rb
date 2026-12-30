@@ -24,4 +24,19 @@ class Donor < ApplicationRecord
 
   validates :name, presence: { message: "is required" },
                    uniqueness: { message: "already exists - whoops, we already have a donor with this name! Please email your donation offer to flourishdonations@gmail.com." }
+
+  # Archived donors (closed businesses, teachers who left) keep their history
+  # but can't be asked for anything new.
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
+  def archived?
+    archived_at.present?
+  end
+  alias_method :archived, :archived?
+
+  # Lets the edit form use a checkbox; keeps the original date if already archived.
+  def archived=(value)
+    self.archived_at = ActiveModel::Type::Boolean.new.cast(value) ? (archived_at || Time.current) : nil
+  end
 end

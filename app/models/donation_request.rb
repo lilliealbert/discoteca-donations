@@ -20,8 +20,14 @@ class DonationRequest < ApplicationRecord
 
   validates :volunteer, presence: true, unless: -> { unasked? || offered? }
   validates :notes, presence: true, if: :offered?
+  validate :donor_not_archived, if: :donor_id_changed?
 
   private
+
+  # Only when a donor is being set, so existing requests can still be updated.
+  def donor_not_archived
+    errors.add(:base, "#{donor.name} is archived. Un-archive them before creating a request") if donor&.archived?
+  end
 
   def became_accepted?
     saved_change_to_request_status? && yes?

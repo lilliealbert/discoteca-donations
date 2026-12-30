@@ -15,7 +15,7 @@ class DonationRequestsController < ApplicationController
   def new
     @donation_request = DonationRequest.new
     authorize @donation_request
-    @donors = Donor.order(:name)
+    @donors = Donor.active.order(:name)
     @events = Event.order(date: :desc)
     @selected_event_id = params[:event_id]
   end
@@ -30,7 +30,7 @@ class DonationRequestsController < ApplicationController
       if donor.save
         @donation_request.donor = donor
       else
-        @donors = Donor.order(:name)
+        @donors = Donor.active.order(:name)
         @events = Event.order(date: :desc)
         @donation_request.errors.add(:base, "Could not create donor: #{donor.errors.full_messages.join(', ')}")
         return render :new, status: :unprocessable_content
@@ -43,7 +43,7 @@ class DonationRequestsController < ApplicationController
     if @donation_request.save
       redirect_to @donation_request, notice: "Donation request created successfully."
     else
-      @donors = Donor.order(:name)
+      @donors = Donor.active.order(:name)
       @events = Event.order(date: :desc)
       render :new, status: :unprocessable_content
     end
