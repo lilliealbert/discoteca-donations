@@ -1,0 +1,45 @@
+<%# locals: (requests_by_step:) -%>
+<% if requests_by_step.empty? %>
+  <div class="rounded-xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm">
+    <h3 class="text-sm font-semibold text-gray-900">No open donation requests</h3>
+    <p class="mt-1 text-sm text-gray-500"><%= link_to "Claim someone", Event.current ? event_path(Event.current) : events_path, class: "text-indigo-600 hover:text-indigo-500" %> to reach out to for auction donations!</p>
+  </div>
+<% else %>
+  <% unless requests_by_step.key?(:follow_up) || requests_by_step.key?(:not_emailed) %>
+    <p class="mb-6 rounded-xl border border-green-200 bg-green-50 px-6 py-4 text-sm font-medium text-green-800">You're all caught up. Nobody needs an email right now! 🎉</p>
+  <% end %>
+
+  <div class="space-y-6">
+    <% OutreachHelper::DASHBOARD_STEPS.each do |step, (title, description)| %>
+      <% next unless (requests = requests_by_step[step]) %>
+      <% urgent = step == :follow_up %>
+      <section id="<%= step.to_s.dasherize %>" class="overflow-hidden rounded-xl border bg-white shadow-sm <%= urgent ? "border-indigo-200" : "border-gray-200" %>">
+        <header class="border-b px-6 py-4 <%= urgent ? "border-indigo-200 bg-indigo-50" : "border-gray-200 bg-gray-50" %>">
+          <h3 class="font-semibold text-gray-900"><%= title %> (<%= requests.size %>)</h3>
+          <p class="text-sm text-gray-600"><%= description %></p>
+        </header>
+        <ul class="divide-y divide-gray-100">
+          <% requests.each do |request| %>
+            <li class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <div class="min-w-0">
+                <%= link_to request.donor.name, donation_request_path(request), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+                <% if (summary = outreach_row_summary(request)).present? %>
+                  <p class="mt-1 text-sm text-gray-600"><%= summary %></p>
+                <% end %>
+                <% if request.notes.present? %>
+                  <p class="mt-1 line-clamp-2 text-sm text-gray-500"><%= request.notes %></p>
+                <% end %>
+              </div>
+              <div class="flex shrink-0 items-center justify-between gap-4">
+                <div data-status-editor data-request-id="<%= request.id %>" data-initial-status="<%= request.request_status %>" data-reload="true"></div>
+                <%= link_to donation_request_path(request, anchor: "next-step"), class: "whitespace-nowrap rounded-lg no-underline px-4 py-2 text-sm font-semibold shadow-sm transition-colors #{urgent ? "bg-indigo-600 text-white hover:bg-indigo-500" : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}" do %>
+                  <%= outreach_row_action(request) %><span class="sr-only">: <%= request.donor.name %></span>
+                <% end %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+<% end %>

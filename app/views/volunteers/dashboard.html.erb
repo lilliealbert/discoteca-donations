@@ -4,7 +4,7 @@
       <header class="mb-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 class="text-xl font-semibold text-gray-900">Your Open Donation Requests</h2>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <%= link_to new_public_offer_path, class: "whitespace-nowrap rounded-lg bg-white text-sm font-semibold text-gray-700 border border-gray-300 px-4 py-2 hover:bg-gray-50 transition-colors", target: "_blank" do %>
               💖 Offer a Donation 💖
             <% end %>
@@ -15,16 +15,17 @@
         </div>
         <p class="mt-1 text-sm text-gray-500">Thank you SO much for your help! A few tips/requests:
           <ul class="mt-2 text-sm text-gray-500 list-disc list-inside space-y-1">
-            <li>The templates on the donation request page will update as you update the status; you can see all the templates in the <%= link_to "Template Zone", templates_path %>. Please customize!</li>
-            <li>It's <span class="italic">really</span> helpful if you update the status of your requests as you send emails; just click on the little pencil icon below.</li>
+            <li>Each email is already written for you. Please customize! You can see and edit them all in the <%= link_to "Template Zone", templates_path, class: "text-indigo-600 hover:text-indigo-500" %>.</li>
+            <li>After you send an email, tap <span class="font-medium">"I sent it"</span> on the donor's page, and we'll tell you when it's time to follow up.</li>
+            <li>Following up <span class="italic">really</span> helps! We suggest up to four emails, a week apart.</li>
             <li>Add notes please ✏️</li>
             <% if (current_auction = Event.current) %>
-              <li>You can claim more donation requests <%= link_to "right over here", event_path(current_auction) %> 🙏🏼</li>
+              <li>You can claim more donation requests <%= link_to "right over here", event_path(current_auction), class: "text-indigo-600 hover:text-indigo-500" %> 🙏🏼</li>
             <% end %>
           </ul>
         </p>
       </header>
-      <%= render "donation_requests" %>
+      <%= render "next_steps", requests_by_step: @requests_by_step %>
     </section>
 
     <section class="mt-6">

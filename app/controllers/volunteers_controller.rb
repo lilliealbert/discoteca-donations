@@ -26,7 +26,10 @@ class VolunteersController < ApplicationController
 
   def dashboard
     @volunteer = current_volunteer
-    @donation_requests = @volunteer.donation_requests.joins(:event).open.where(events: { current: true }).includes(:donor, :event)
+    requests = @volunteer.donation_requests.joins(:event).open.where(events: { current: true }).includes(:donor, :outreach_emails)
+    # Most overdue first, then by name.
+    @requests_by_step = requests.sort_by { |request| [request.follow_up_on || Date.new(9999), request.donor.name.to_s.downcase] }
+                                .group_by(&:next_step)
     @donations = @volunteer.donations.joins(:event).where(events: { current: true }).includes(:donor, :event)
   end
 

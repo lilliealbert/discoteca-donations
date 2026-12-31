@@ -45,6 +45,10 @@ class DonationRequest < ApplicationRecord
     last_years_donations.exists?
   end
 
+  def self.local_today
+    Time.current.in_time_zone(LOCAL_ZONE).to_date
+  end
+
   # How many emails the donor has been sent, even after they said yes or no.
   def emails_sent
     asked_number(request_status) || outreach_emails.map(&:number).max || 0
@@ -60,6 +64,10 @@ class DonationRequest < ApplicationRecord
   # Nil for older requests, where all we know is when they were last updated.
   def last_emailed_on
     local_date(last_recorded_email.sent_at) if last_recorded_email
+  end
+
+  def in_conversation_on
+    local_date(in_conversation_at) if in_conversation_at
   end
 
   # Which email comes next, or nil if there's nothing left to send.
@@ -110,10 +118,10 @@ class DonationRequest < ApplicationRecord
   def next_step
     return if yes? || no?
     return :in_conversation if offered?
-    return :follow_up if follow_up_on&.<= local_date(Time.current)
+    return :follow_up if follow_up_on&.<= self.class.local_today
     return :in_conversation if in_conversation_at
     return :not_emailed if emails_sent.zero?
-    return :no_reply if emails_sent == ASKED_STATUSES.size && local_date(last_emailed_at) + FOLLOW_UP_AFTER <= local_date(Time.current)
+    return :no_reply if emails_sent == ASKED_STATUSES.size && local_date(last_emailed_at) + FOLLOW_UP_AFTER <= self.class.local_today
 
     :waiting
   end

@@ -72,6 +72,49 @@ module OutreachHelper
     end
   end
 
+  # The dashboard's sections, in the order they're shown.
+  DASHBOARD_STEPS = {
+    follow_up: ["Follow up now", "It's been long enough. A quick nudge often does the trick!"],
+    not_emailed: ["Not emailed yet", "The first email is already written, so you just need to send it."],
+    in_conversation: ["In conversation", "You're already in touch. Let us know when they decide."],
+    no_reply: ["No reply after 4 emails", "You did your part! Mark them as a no if you don't expect an answer."],
+    waiting: ["Waiting to hear back", "Nothing to do yet. They'll move up when it's time to follow up."]
+  }.freeze
+
+  # The short version of outreach_summary, for a row on the dashboard.
+  def outreach_row_summary(donation_request)
+    sent = donation_request.emails_sent
+    parts = []
+    parts << "Offered to donate" if donation_request.offered?
+    parts << "Last talked #{days_ago(donation_request.in_conversation_on)}" if donation_request.in_conversation_at
+    if sent.positive?
+      last = donation_request.last_emailed_on
+      parts << "Email #{sent} of #{DonationRequest::ASKED_STATUSES.size} sent#{" #{days_ago(last)}" if last}"
+    end
+    if donation_request.follow_up_on && donation_request.next_step != :follow_up
+      parts << "#{donation_request.in_conversation_at ? "Check in" : "Follow up"} on #{outreach_date(donation_request.follow_up_on)}"
+    end
+    parts.join(" · ")
+  end
+
+  def outreach_row_action(donation_request)
+    case donation_request.next_step
+    when :not_emailed then "Send first email"
+    when :follow_up then donation_request.in_conversation_at ? "Check in" : "Send email #{donation_request.emails_sent + 1}"
+    when :waiting then "View"
+    else "Update"
+    end
+  end
+
+  def days_ago(date)
+    days = (DonationRequest.local_today - date).to_i
+    case days
+    when 0 then "today"
+    when 1 then "yesterday"
+    else "#{days} days ago"
+    end
+  end
+
   def outreach_date(date)
     date.strftime("%B %-d")
   end
