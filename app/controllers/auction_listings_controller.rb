@@ -52,11 +52,15 @@ class AuctionListingsController < ApplicationController
 
   def new
     authorize @donation, :manage_auction_listing?
+    return redirect_to_existing_listing if @donation.auction_listing
+
     @auction_listing = @donation.build_auction_listing
   end
 
   def create
     authorize @donation, :manage_auction_listing?
+    return redirect_to_existing_listing if @donation.auction_listing
+
     @auction_listing = @donation.build_auction_listing(auction_listing_params)
 
     if @auction_listing.save
@@ -94,6 +98,12 @@ class AuctionListingsController < ApplicationController
 
   def set_auction_listing
     @auction_listing = @donation.auction_listing
+  end
+
+  # Building a second listing would delete the first, so send them to edit it instead.
+  def redirect_to_existing_listing
+    redirect_to edit_donation_auction_listing_path(@donation),
+                alert: "This donation already has a listing. You can edit it here."
   end
 
   def auction_listing_params

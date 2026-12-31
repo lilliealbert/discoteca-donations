@@ -112,6 +112,29 @@ RSpec.describe "AuctionListings", type: :request do
     end
   end
 
+  describe "when the donation already has a listing" do
+    let!(:auction_listing) { AuctionListing.create!(donation: donation, title: "Existing Listing", category: "sports") }
+
+    before { sign_in admin, scope: :volunteer }
+
+    it "opens the existing listing instead of replacing it" do
+      get new_donation_auction_listing_path(donation)
+
+      expect(response).to redirect_to(edit_donation_auction_listing_path(donation))
+      expect(AuctionListing.all).to eq([auction_listing])
+    end
+
+    it "keeps the existing listing when the new listing form is submitted" do
+      ["Second Listing", ""].each do |title|
+        post donation_auction_listing_path(donation), params: { auction_listing: { title: title, category: "food" } }
+
+        expect(response).to redirect_to(edit_donation_auction_listing_path(donation))
+        expect(AuctionListing.all).to eq([auction_listing])
+        expect(auction_listing.reload.title).to eq("Existing Listing")
+      end
+    end
+  end
+
   describe "GET /donations/:donation_id/auction_listing/edit" do
     let!(:auction_listing) do
       AuctionListing.create!(
