@@ -60,6 +60,8 @@
       </header>
     </article>
 
+    <%= render "reclaimable_requests" if @reclaimable_requests.any? %>
+
     <details class="mt-10 group/collapse" open>
       <summary class="mb-6 cursor-pointer list-none">
         <header class="flex items-center gap-2">

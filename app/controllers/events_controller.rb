@@ -54,6 +54,7 @@ class EventsController < ApplicationController
     @unclaimed_requests = @event.donation_requests.where(volunteer_id: nil).where.not(request_status: [:yes, :no]).includes(:donor)
     @donation_requests = @event.donation_requests.where.not(volunteer_id: nil).where.not(request_status: [:yes, :no]).includes(:donor, :volunteer)
     @declined_requests = @event.donation_requests.no.includes(:donor, :volunteer)
+    load_reclaimable_requests
   end
 
   def export_donation_requests
@@ -138,6 +139,15 @@ class EventsController < ApplicationController
 
   def event_params
     params.require(:event).permit(:name, :year, :date, :venue, :start_time, :end_time)
+  end
+
+  # Unclaimed requests for donors this volunteer looked after the year before.
+  def load_reclaimable_requests
+    @last_year = @event.year - 1
+    last_year_events = Event.where(year: @last_year)
+    donor_ids = current_volunteer.donation_requests.where(event: last_year_events).select(:donor_id)
+    @reclaimable_requests = @unclaimed_requests.where(donor_id: donor_ids).joins(:donor).order("donors.name").load
+    @past_results = PastResults.new(@reclaimable_requests.map(&:donor), events: last_year_events)
   end
 
   def load_donor_picker

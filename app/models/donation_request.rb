@@ -22,6 +22,15 @@ class DonationRequest < ApplicationRecord
   validates :notes, presence: true, if: :offered?
   validate :donor_not_archived, if: :donor_id_changed?
 
+  # What the donor gave to the auction the year before this one.
+  def last_years_donations
+    donor.donations.joins(:event).where(events: { year: event.year - 1 }).order(:id)
+  end
+
+  def returning_donor?
+    last_years_donations.exists?
+  end
+
   private
 
   # Only when a donor is being set, so existing requests can still be updated.

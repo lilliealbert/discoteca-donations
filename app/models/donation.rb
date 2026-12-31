@@ -10,4 +10,11 @@ class Donation < ApplicationRecord
     physical: "physical",
     other: "other"
   }
+
+  # What was given, in words the donor would recognize. Listing titles are
+  # "English • Spanish" sales copy, so they're only a fallback.
+  def summary
+    text = short_description.presence || auction_listing&.title.to_s.split(/ [•|] /).first
+    text.to_s.squish.sub(/\ALIVE AUCTION: */i, "").delete_suffix(".").presence
+  end
 end

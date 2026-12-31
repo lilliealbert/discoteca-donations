@@ -141,6 +141,48 @@ RSpec.describe "Events", type: :request do
       expect(response.body).not_to include("Previous years")
     end
 
+    describe "claiming last year's donors again" do
+      let(:event) { Event.create!(name: "DiscoTECA", year: 2027) }
+      let!(:yes_request) { DonationRequest.create!(donor: yes_donor, event: event) }
+      let!(:no_request) { DonationRequest.create!(donor: no_donor, event: event) }
+
+      def section(for_event = event)
+        get event_path(for_event)
+        expect(response).to have_http_status(:ok)
+        Nokogiri::HTML(response.body).at("#reclaimable-requests")
+      end
+
+      it "lists their unclaimed donors with last year's result, until claimed" do
+        new_donor = Donor.create!(name: "New Narwhal")
+        DonationRequest.create!(donor: new_donor, event: event)
+
+        expect(section.css("li").map { |li| li.text.squish }).to eq([
+          "No Newt 2026: Said no Claim No Newt",
+          "Yes Yak 2026: Said yes · Wine basket Claim Yes Yak"
+        ])
+
+        patch donation_request_path(yes_request), params: { donation_request: { volunteer_id: volunteer.id } }
+        expect(yes_request.reload.volunteer).to eq(volunteer)
+        expect(section.text).to include("No Newt")
+        expect(section.text).not_to include("Yes Yak")
+
+        no_request.update!(volunteer: admin)
+        expect(section).to be_nil
+      end
+
+      it "is hidden from volunteers with no requests last year, and on last year's own page" do
+        expect(section(last_year)).to be_nil
+        sign_in admin, scope: :volunteer
+        expect(section).to be_nil
+      end
+
+      it "only looks back one year" do
+        later = Event.create!(name: "DiscoTECA", year: 2028)
+        DonationRequest.create!(donor: yes_donor, event: later)
+        expect(section(later)).to be_nil
+      end
+    end
+
     it "defaults new requests to the current auction and knows who has one already" do
       Event.create!(name: "DiscoTECA", year: 2027).make_current!
       get new_donation_request_path

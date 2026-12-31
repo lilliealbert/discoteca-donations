@@ -27,6 +27,28 @@ module ApplicationHelper
     "#{venue}#{hours}"
   end
 
+  # The email as HTML, with its [placeholders] filled in. Blank lines separate
+  # paragraphs. The "on" is replaced too, since an undated auction is "in 2026".
+  def email_template_body(template)
+    text = template.body
+                   .gsub(/(\bon\s+)?\[auction date\]/i) { auction_when(template.date_format) }
+                   .gsub(/\[your name\]/i) { template.volunteer.name.to_s }
+                   .gsub(/\[your email\]/i) { template.volunteer.email }
+    simple_format(h(fill_in_last_donation(text)), class: "mb-4")
+  end
+
+  # Drops the whole sentence if there's nothing on record. Left as a
+  # placeholder on the templates page, which isn't about a particular donor.
+  def fill_in_last_donation(text)
+    return text unless @donation_request
+
+    placeholder = /\[last year['’]s donation\]/i
+    donated = @donation_request.last_years_donations.filter_map(&:summary).uniq.to_sentence
+    return text.gsub(placeholder) { donated } if donated.present?
+
+    text.gsub(/[^.!?\n]*#{placeholder}[^.!?\n]*[.!?]*/, "")
+  end
+
   # The auction an email template is about.
   def template_event
     @donation_request&.event || Event.current

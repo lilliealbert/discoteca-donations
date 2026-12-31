@@ -1,0 +1,27 @@
+<%# locals: (template:) -%>
+<% element_id = "template-#{template.kind.dasherize}" %>
+<article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+  <header class="border-b border-gray-200 bg-gray-50/75 px-6 py-4 flex items-center justify-between gap-4">
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900">
+        <%= template.title %>
+        <% if template.customized? %>
+          <span class="ml-1 inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 align-middle text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20">Your version</span>
+        <% end %>
+      </h2>
+      <p class="text-sm text-gray-500"><%= template.description %></p>
+    </div>
+    <div class="flex shrink-0 items-center gap-2">
+      <%= link_to edit_template_path(template.kind, donation_request_id: @donation_request&.id), class: "rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors" do %>
+        <%= template.customized? ? "Edit" : "Customize" %><span class="sr-only"> <%= template.title %></span>
+      <% end %>
+      <button onclick="copyRichText('<%= element_id %>')" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer">
+        Copy
+      </button>
+    </div>
+  </header>
+  <div id="<%= element_id %>" class="px-6 py-6 prose prose-sm max-w-none text-gray-700">
+    <%= email_template_body(template) %>
+    <%= render "templates/letter_footer" if template.letter? %>
+  </div>
+</article>

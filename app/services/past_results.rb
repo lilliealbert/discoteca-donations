@@ -1,4 +1,5 @@
 # How each donor responded at the most recent auction they had a request for.
+# Pass events to only consider some auctions.
 class PastResults
   LABELS = {
     "yes" => "Said yes",
@@ -15,8 +16,8 @@ class PastResults
     end
   end
 
-  def initialize(donors)
-    @requests = DonationRequest.where(donor: donors).includes(:event).group_by(&:donor_id)
+  def initialize(donors, events: Event.all)
+    @requests = DonationRequest.where(donor: donors, event: events).includes(:event).group_by(&:donor_id)
     @donations = Donation.where(donor: donors).group_by { |donation| [donation.donor_id, donation.event_id] }
   end
 

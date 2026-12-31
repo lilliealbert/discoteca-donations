@@ -1,0 +1,24 @@
+<section id="reclaimable-requests" class="mt-10 overflow-hidden rounded-xl border border-indigo-200 bg-indigo-50 shadow-sm">
+  <header class="px-6 py-5">
+    <h2 class="text-xl font-semibold text-gray-900">Claim your <%= @last_year %> donors again?</h2>
+    <p class="mt-1 text-sm text-gray-600">You worked with <%= @reclaimable_requests.one? ? "this donor" : "these donors" %> in <%= @last_year %>, and nobody has claimed them for <%= @event.title %> yet. They already know you, so you're the perfect person to ask again!</p>
+  </header>
+
+  <ul class="divide-y divide-gray-100 border-t border-indigo-200 bg-white">
+    <% @reclaimable_requests.each do |request| %>
+      <% result = @past_results.for(request.donor) %>
+      <li class="flex items-center justify-between gap-4 px-6 py-4">
+        <div class="min-w-0">
+          <%= link_to request.donor.name, donation_request_path(request), class: "text-sm font-medium text-gray-900 hover:text-indigo-600" %>
+          <p class="mt-1 text-sm text-gray-500"><%= [ "#{result.year}: #{result.label}", result.donated ].compact.join(" · ") %></p>
+        </div>
+        <%= button_to donation_request_path(request),
+            method: :patch,
+            params: { donation_request: { volunteer_id: current_volunteer.id } },
+            class: "shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer" do %>
+          Claim<span class="sr-only"> <%= request.donor.name %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

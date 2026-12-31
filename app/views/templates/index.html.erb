@@ -19,14 +19,14 @@
       <h1 class="text-3xl font-bold tracking-tight text-gray-900">Templates</h1>
       <div class="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3">
         <p class="text-sm text-blue-800">Please add details! Your child's grade, your relationship to the business, their past donations, or ideas for what they might donate are all super helpful.</p>
+        <p class="mt-2 text-sm text-blue-800">Click "Customize" to save your own version of any email. It will show up here and on every donation request you open, and only you will see it.</p>
       </div>
     </header>
 
     <div class="space-y-8">
-      <%= render "templates/generic_business_request" %>
-      <%= render "templates/first_followup" %>
-      <%= render "templates/second_followup" %>
-      <%= render "templates/third_followup" %>
+      <% @templates.each do |template| %>
+        <%= render "templates/email", template: template %>
+      <% end %>
     </div>
   </div>
 </div>

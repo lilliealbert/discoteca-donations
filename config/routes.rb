@@ -28,7 +28,7 @@ Rails.application.routes.draw do
     resource :auction_listing_generation, only: [:create]
   end
   resources :bulk_imports, only: [:new, :create]
-  resources :templates, only: [:index]
+  resources :templates, only: [:index, :edit, :update, :destroy]
 
   get "offer", to: "public_offers#new", as: :new_public_offer
   post "offer", to: "public_offers#create", as: :public_offers

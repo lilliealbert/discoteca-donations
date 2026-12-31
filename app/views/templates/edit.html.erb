@@ -1,0 +1,52 @@
+<div class="min-h-screen">
+  <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <% back_path = @donation_request ? donation_request_path(@donation_request) : templates_path %>
+    <nav class="mb-8">
+      <%= link_to back_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors" do %>
+        &larr; Back to <%= @donation_request ? @donation_request.donor.name : "templates" %>
+      <% end %>
+    </nav>
+
+    <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <header class="border-b border-gray-200 bg-gray-50/75 px-6 py-8">
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Customize: <%= @template.title %></h1>
+        <p class="mt-2 text-sm text-gray-600">You'll see this version for all your donors. Add details about a particular business after you paste it into your email.</p>
+      </header>
+
+      <div class="px-6 py-8">
+        <%= form_with model: @template, url: template_path(@template.kind), method: :patch, class: "space-y-6" do |f| %>
+          <%= hidden_field_tag :donation_request_id, @donation_request.id, id: nil if @donation_request %>
+          <% if @template.errors.any? %>
+            <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"><%= @template.errors.full_messages.to_sentence %></div>
+          <% end %>
+
+          <div>
+            <%= f.label :body, "Your email", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_area :body, rows: 24, required: true, maxlength: 10_000, "aria-describedby": "body-help", class: "mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm leading-6 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+            <div id="body-help" class="mt-2 space-y-1 text-sm text-gray-500">
+              <p>Leave a blank line between paragraphs. <strong>[auction date]</strong>, <strong>[your name]</strong> and <strong>[your email]</strong> are filled in for you.</p>
+              <p><strong>[last year's donation]</strong> is filled in on each donor's request page. If they didn't give last year, the sentence it's in is left out.</p>
+              <% if @template.letter? %>
+                <p>The note about TECA's mission and the PTA's tax ID is always added at the end.</p>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <%= f.submit "Save my version", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer" %>
+            <%= link_to "Cancel", back_path, class: "text-sm font-medium text-gray-600 hover:text-gray-900" %>
+          </div>
+        <% end %>
+
+        <% if @template.customized? %>
+          <div class="mt-8 border-t border-gray-200 pt-6">
+            <%= button_to "Go back to the original", template_path(@template.kind), method: :delete,
+                params: { donation_request_id: @donation_request&.id }.compact,
+                form: { data: { turbo_confirm: "Delete your version and use the original wording?" } },
+                class: "text-sm font-medium text-red-600 hover:text-red-500 cursor-pointer" %>
+          </div>
+        <% end %>
+      </div>
+    </article>
+  </div>
+</div>
