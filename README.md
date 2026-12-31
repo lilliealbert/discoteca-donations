@@ -94,6 +94,14 @@ The master key and `secret_key_base` were rotated in December 2026; the old ones
 
 Migrations run automatically in the release phase. Keep a single Puma process (`WEB_CONCURRENCY` unset), because rate limits are counted in memory.
 
+### Password reset emails
+
+These send through the Mailgun add-on (`heroku addons:create mailgun:starter`), from a subdomain so the PTA's own email isn't affected.
+
+1. In the Mailgun dashboard (`heroku addons:open mailgun`), add the sending subdomain, and add the DNS records it shows wherever the domain's DNS is managed.
+2. Once it's verified, create an SMTP credential for that subdomain in Mailgun and set it on Heroku as `MAILGUN_SMTP_LOGIN` and `MAILGUN_SMTP_PASSWORD`. The add-on may leave these blank.
+3. `heroku config:set APP_HOST=your-app.herokuapp.com MAIL_FROM=donations@mail.your-domain.org`. `APP_HOST` is the site's address without `https://`.
+
 ### Volunteer accounts
 
 Anyone can sign up and start helping right away. Admins should look over the Volunteers page now and then, and open any account they don't recognize and click "Revoke access"; it takes effect immediately and can be undone. To make someone an admin: `heroku run rails runner 'Volunteer.find_by!(email: "...").update_columns(admin: true)'`
