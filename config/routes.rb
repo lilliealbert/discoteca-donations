@@ -19,6 +19,8 @@ Rails.application.routes.draw do
     end
   end
   resources :donation_requests, only: [:show, :new, :create, :edit, :update] do
+    resources :sent_emails, only: [:update, :destroy], param: :number, constraints: { number: /[1-4]/ }
+    patch :still_talking, on: :member
     collection do
       get :offered
     end

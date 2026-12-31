@@ -21,7 +21,6 @@
     </div>
   </header>
   <div id="<%= element_id %>" class="px-6 py-6 prose prose-sm max-w-none text-gray-700">
-    <%= email_template_body(template) %>
-    <%= render "templates/letter_footer" if template.letter? %>
+    <%= render "templates/email_body", template: template %>
   </div>
 </article>

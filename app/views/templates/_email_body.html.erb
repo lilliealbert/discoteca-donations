@@ -1,0 +1,3 @@
+<%# locals: (template:) -%>
+<%= email_template_body(template) %>
+<%= render "templates/letter_footer" if template.letter? %>

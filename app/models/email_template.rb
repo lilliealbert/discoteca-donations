@@ -1,11 +1,12 @@
 # A volunteer's own version of one of the emails sent to donors. Until they
 # save one, they see the shared wording below.
 class EmailTemplate < ApplicationRecord
-  Kind = Data.define(:title, :description, :date_format, :default_body)
+  Kind = Data.define(:title, :subject, :description, :date_format, :default_body)
 
   KINDS = {
     "request_letter" => Kind.new(
       title: "Generic Business Donation Request Letter",
+      subject: "Donation request from Thomas Edison Charter Academy",
       description: "Initial outreach template for local businesses",
       date_format: "on %B %-d",
       default_body: <<~TEXT.strip
@@ -27,6 +28,7 @@ class EmailTemplate < ApplicationRecord
     ),
     "returning_donor_letter" => Kind.new(
       title: "Returning Donor Request Letter",
+      subject: "Thank you from Thomas Edison Charter Academy, and this year's auction",
       description: "Initial outreach template for donors who gave last year",
       date_format: "on %B %-d",
       default_body: <<~TEXT.strip
@@ -48,6 +50,7 @@ class EmailTemplate < ApplicationRecord
     ),
     "first_followup" => Kind.new(
       title: "First Follow-Up Email",
+      subject: "Following up: Thomas Edison Charter Academy auction",
       description: "Follow up with businesses that haven't responded",
       date_format: "on %B %-d, %Y",
       default_body: <<~TEXT.strip
@@ -71,6 +74,7 @@ class EmailTemplate < ApplicationRecord
     ),
     "second_followup" => Kind.new(
       title: "Second Follow-Up Email",
+      subject: "Still collecting donations for Thomas Edison Charter Academy's auction",
       description: "Another friendly nudge for unresponsive contacts",
       date_format: "on %B %-d, %Y",
       default_body: <<~TEXT.strip
@@ -88,6 +92,7 @@ class EmailTemplate < ApplicationRecord
     ),
     "third_followup" => Kind.new(
       title: "Third Follow-Up Email (Final)",
+      subject: "Last call: Thomas Edison Charter Academy auction donations",
       description: "Last chance before the donation deadline",
       date_format: "on %B %-d, %Y",
       default_body: <<~TEXT.strip
@@ -107,6 +112,8 @@ class EmailTemplate < ApplicationRecord
     )
   }.freeze
 
+  STAFF_SUBJECT = "Would you like to be part of our PTA auction?"
+
   belongs_to :volunteer
 
   # Browsers submit textareas with \r\n line endings.
@@ -115,7 +122,7 @@ class EmailTemplate < ApplicationRecord
   validates :kind, inclusion: { in: KINDS.keys }, uniqueness: { scope: :volunteer_id }
   validates :body, presence: true, length: { maximum: 10_000 }
 
-  delegate :title, :description, :date_format, :default_body, to: :details
+  delegate :title, :subject, :description, :date_format, :default_body, to: :details
 
   # The volunteer's saved version, or an unsaved one with the shared wording.
   def self.for(volunteer, kind)

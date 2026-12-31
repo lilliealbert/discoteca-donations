@@ -15,3 +15,6 @@ application.register("donor-picker", DonorPickerController)
 
 import ListingGeneratorController from "./listing_generator_controller"
 application.register("listing-generator", ListingGeneratorController)
+
+import SentPromptController from "./sent_prompt_controller"
+application.register("sent-prompt", SentPromptController)

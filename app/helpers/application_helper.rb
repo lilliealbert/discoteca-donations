@@ -49,6 +49,14 @@ module ApplicationHelper
     text.gsub(/[^.!?\n]*#{placeholder}[^.!?\n]*[.!?]*/, "")
   end
 
+  # A rendered email as plain text, for links that open it in a mail app.
+  # Made from the HTML so the two can't drift apart.
+  def email_plain_text(html)
+    fragment = Nokogiri::HTML5.fragment(html)
+    fragment.css("br").each { |br| br.replace("\u2028") }
+    fragment.css("p").map { |p| p.text.split("\u2028").map(&:squish).join("\n").strip }.compact_blank.join("\n\n")
+  end
+
   # The auction an email template is about.
   def template_event
     @donation_request&.event || Event.current

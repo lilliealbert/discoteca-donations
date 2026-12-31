@@ -1,0 +1,86 @@
+<%# locals: (donation_request:) -%>
+<%
+  primary = "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer"
+  secondary = "rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors cursor-pointer"
+  number = donation_request.emails_sent + 1
+  email = outgoing_email(donation_request)
+  donor = donation_request.donor
+  just_sent = flash[:email_just_sent]
+  # Turbo drops the #next-step anchor on redirects, which would scroll back to the top.
+  stay_here = { data: { turbo: false } }
+%>
+<section id="next-step" class="mt-8 scroll-mt-4 overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-sm"
+         data-controller="sent-prompt" data-sent-prompt-key-value="opened-email-<%= donation_request.id %>-<%= number %>">
+  <header class="border-b border-indigo-200 bg-indigo-50 px-6 py-4">
+    <h2 class="text-lg font-semibold text-gray-900">Next step</h2>
+    <div class="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-gray-700" role="status">
+      <p><%= outreach_summary(donation_request) %></p>
+      <% if just_sent && just_sent == donation_request.emails_sent %>
+        <%= button_to "Undo", donation_request_sent_email_path(donation_request, just_sent), method: :delete, form: stay_here, class: "font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer" %>
+      <% end %>
+    </div>
+  </header>
+
+  <% if donation_request.volunteer.nil? %>
+    <div class="px-6 py-5">
+      <p class="mb-3 text-sm text-gray-700">Nobody has claimed this donor yet. Claim them to start emailing!</p>
+      <%= button_to "Claim #{donor.name}", donation_request_path(donation_request), method: :patch,
+          params: { donation_request: { volunteer_id: current_volunteer.id }, stay: 1 }, class: primary %>
+    </div>
+  <% else %>
+    <% if donation_request.next_email_kind %>
+      <div data-sent-prompt-target="prompt" hidden role="status" class="border-b border-indigo-200 bg-indigo-50 px-6 py-4">
+        <p class="mb-3 text-sm font-semibold text-gray-900">Did you send email <%= number %>?</p>
+        <div class="flex flex-wrap gap-2">
+          <%= button_to "Yes, I sent it", donation_request_sent_email_path(donation_request, number), method: :patch, form: stay_here, class: primary %>
+          <button type="button" data-action="sent-prompt#dismiss" class="<%= secondary %>">Not yet</button>
+        </div>
+      </div>
+
+      <%# When it isn't time for the next email yet, keep it available but out of the way. %>
+      <% due = donation_request.next_step.in?([:not_emailed, :follow_up]) %>
+      <details class="group px-6 py-5" <%= "open" if due %>>
+        <summary class="cursor-pointer text-sm font-semibold text-gray-900">
+          <%= due ? "Send email #{number} of #{DonationRequest::ASKED_STATUSES.size}" : "Send email #{number} early" %>
+        </summary>
+        <div class="mt-4 space-y-4">
+          <% if email %>
+            <div class="flex flex-wrap gap-2">
+              <%= link_to "Open in Gmail", email.gmail_url, target: "_blank", rel: "noopener", class: primary, data: { action: "sent-prompt#opened" } %>
+              <%= link_to "Open in mail app", email.mailto_url, class: secondary, data: { action: "sent-prompt#opened" } %>
+              <% if number > 1 %>
+                <%= link_to "Find my last email", gmail_search_url(donor.email_address), target: "_blank", rel: "noopener", class: secondary, data: { action: "sent-prompt#opened" } %>
+              <% end %>
+            </div>
+            <p class="text-sm text-gray-500">
+              <% if !email.fits_in_link? %>
+                Your version is too long to fill in automatically. Copy it below first, then paste it into the email that opens.
+              <% elsif number > 1 %>
+                The email will be filled in for you. To reply in the same thread instead, find your last email in Gmail and paste in the text below.
+              <% else %>
+                The email will be filled in for you, so you can add your own details before sending.
+              <% end %>
+            </p>
+          <% else %>
+            <p class="text-sm text-gray-700">
+              There's no email address for this donor. Try their website<%= " or call #{donor.phone_number}" if donor.phone_number.present? %>, or
+              <%= link_to "add an email address", edit_donor_path(donor), class: "font-medium text-indigo-600 hover:text-indigo-500" %>.
+            </p>
+          <% end %>
+          <%= button_to "I sent email #{number} ✓", donation_request_sent_email_path(donation_request, number), method: :patch, form: stay_here, class: secondary %>
+        </div>
+      </details>
+    <% end %>
+
+    <div class="border-t border-gray-200 px-6 py-5">
+      <h3 class="mb-3 text-sm font-semibold text-gray-900">Heard back?</h3>
+      <div class="flex flex-wrap gap-2">
+        <%= button_to "They said yes 🎉", donation_request_path(donation_request), method: :patch, params: { donation_request: { request_status: "yes" } }, class: secondary %>
+        <%= button_to "They said no", donation_request_path(donation_request), method: :patch, params: { donation_request: { request_status: "no" } }, class: secondary %>
+        <% unless donation_request.offered? %>
+          <%= button_to "Still talking", still_talking_donation_request_path(donation_request), method: :patch, form: stay_here, class: secondary %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>

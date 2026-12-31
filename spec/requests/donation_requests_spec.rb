@@ -188,7 +188,7 @@ RSpec.describe "DonationRequests", type: :request do
 
         get donation_request_path(donation_request)
         expect(response.body).to include("sent all four emails")
-        expect(response.body).not_to include("Send this email")
+        expect(response.body).not_to match(/What email \d says/)
       end
 
       it "returns redirect_to when status changes to yes" do

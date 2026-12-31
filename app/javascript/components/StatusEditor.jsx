@@ -21,7 +21,7 @@ const STATUS_CLASSES = {
   yes: 'bg-green-50 text-green-700 ring-green-600/20'
 }
 
-function StatusEditor({ requestId, initialStatus, csrfToken }) {
+function StatusEditor({ requestId, initialStatus, csrfToken, reload }) {
   const [status, setStatus] = useState(initialStatus)
   const [isEditing, setIsEditing] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -50,6 +50,9 @@ function StatusEditor({ requestId, initialStatus, csrfToken }) {
         // Redirect to donation edit page if status changed to "yes"
         if (data.redirect_to) {
           window.location.href = data.redirect_to
+        } else if (reload) {
+          // The rest of this page depends on the status
+          window.location.reload()
         }
       } else {
         alert('Failed to update status')
@@ -134,6 +137,7 @@ function mountStatusEditors() {
         requestId={requestId}
         initialStatus={initialStatus}
         csrfToken={csrfToken}
+        reload={container.dataset.reload === 'true'}
       />
     )
 

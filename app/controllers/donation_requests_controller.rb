@@ -1,5 +1,5 @@
 class DonationRequestsController < ApplicationController
-  before_action :set_donation_request, only: [:show, :edit, :update]
+  before_action :set_donation_request, only: [:show, :edit, :update, :still_talking]
 
   def offered
     authorize DonationRequest
@@ -65,7 +65,7 @@ class DonationRequestsController < ApplicationController
         format.html do
           if became_yes && @donation_request.donation.present?
             redirect_to edit_donation_path(@donation_request.donation), notice: "That's awesome! Please add details about the donation below."
-          elsif was_unclaimed && @donation_request.volunteer_id.present?
+          elsif was_unclaimed && @donation_request.volunteer_id.present? && params[:stay].blank?
             redirect_to event_path(@donation_request.event), notice: "#{@donation_request.donor.name} claimed successfully."
           else
             redirect_to @donation_request, notice: "Donation request updated successfully."
@@ -88,6 +88,13 @@ class DonationRequestsController < ApplicationController
         format.json { render json: { errors: @donation_request.errors }, status: :unprocessable_content }
       end
     end
+  end
+
+  # Pauses follow-ups while the donor and volunteer are in touch.
+  def still_talking
+    authorize @donation_request, :update?
+    @donation_request.update!(in_conversation_at: Time.current) unless @donation_request.yes? || @donation_request.no?
+    redirect_to donation_request_path(@donation_request, anchor: "next-step")
   end
 
   private

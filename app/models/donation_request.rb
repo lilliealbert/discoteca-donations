@@ -54,7 +54,46 @@ class DonationRequest < ApplicationRecord
   def last_emailed_at
     return if emails_sent.zero?
 
-    outreach_emails.find { |email| email.number == emails_sent }&.sent_at || updated_at
+    last_recorded_email&.sent_at || updated_at
+  end
+
+  # Nil for older requests, where all we know is when they were last updated.
+  def last_emailed_on
+    local_date(last_recorded_email.sent_at) if last_recorded_email
+  end
+
+  # Which email comes next, or nil if there's nothing left to send.
+  def next_email_kind
+    return if yes? || no? || offered?
+
+    case emails_sent
+    when 0
+      if donor.staff? then "staff_letter"
+      else returning_donor? ? "returning_donor_letter" : "request_letter"
+      end
+    when 1 then "first_followup"
+    when 2 then "second_followup"
+    when 3 then "third_followup"
+    end
+  end
+
+  # Moves on to the given email's status. Does nothing if that email was
+  # already marked as sent, so tapping twice can't skip a step.
+  def mark_email_sent(number)
+    with_lock do
+      next if next_email_kind.nil? || number != emails_sent + 1
+
+      update!(request_status: ASKED_STATUSES.fetch(number - 1))
+    end
+  end
+
+  # Takes back the given email, if it's still the latest one.
+  def undo_email_sent(number)
+    with_lock do
+      next if yes? || no? || offered? || number < 1 || number != emails_sent
+
+      update!(request_status: number == 1 ? "unasked" : ASKED_STATUSES.fetch(number - 2))
+    end
   end
 
   # The day to get back in touch if nothing changes, or nil if there isn't one.
@@ -80,6 +119,10 @@ class DonationRequest < ApplicationRecord
   end
 
   private
+
+  def last_recorded_email
+    outreach_emails.find { |email| email.number == emails_sent }
+  end
 
   def local_date(time)
     time.in_time_zone(LOCAL_ZONE).to_date
