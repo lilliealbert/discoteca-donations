@@ -38,5 +38,8 @@ module DiscotecaDonations
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # Replies to any email the app sends go to the auction team.
+    config.action_mailer.default_options = { reply_to: "auction@tecapta.org" }
   end
 end

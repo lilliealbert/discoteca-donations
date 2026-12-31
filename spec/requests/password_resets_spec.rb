@@ -16,6 +16,7 @@ RSpec.describe "Password resets", type: :request do
     request_reset
     mail = ActionMailer::Base.deliveries.sole
     expect(mail.to).to eq(["vera@example.com"])
+    expect(mail.reply_to).to eq(["auction@tecapta.org"])
     expect(mail.subject).to eq("Reset password instructions")
     expect(mail.body.to_s).to include("Hi Vera,", "within about 6 hours")
 

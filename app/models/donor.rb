@@ -23,7 +23,7 @@ class Donor < ApplicationRecord
                       allow_nil: true, if: :website_changed?
 
   validates :name, presence: { message: "is required" },
-                   uniqueness: { message: "already exists - whoops, we already have a donor with this name! Please email your donation offer to flourishdonations@gmail.com." }
+                   uniqueness: { message: "already exists - whoops, we already have a donor with this name! Please email your donation offer to auction@tecapta.org." }
 
   # Archived donors (closed businesses, teachers who left) keep their history
   # but can't be asked for anything new.
