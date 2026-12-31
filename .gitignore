@@ -68,3 +68,6 @@ swarm.log
 # Encryption keys
 /config/*.key
 /config/credentials/*.key
+
+# Nimbalyst plans and mockups (local only)
+/nimbalyst-local/
