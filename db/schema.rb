@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,9 +29,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   end
 
   create_table "donation_requests", force: :cascade do |t|
+    t.datetime "claimed_at"
     t.datetime "created_at", null: false
     t.bigint "donor_id", null: false
     t.bigint "event_id", null: false
+    t.datetime "in_conversation_at"
     t.text "notes"
     t.string "request_status", default: "unasked"
     t.datetime "updated_at", null: false
@@ -96,6 +98,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
     t.index ["current"], name: "index_events_on_current", unique: true, where: "current"
   end
 
+  create_table "outreach_emails", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "donation_request_id", null: false
+    t.integer "number", null: false
+    t.datetime "sent_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "volunteer_id", null: false
+    t.index ["donation_request_id", "number"], name: "index_outreach_emails_on_donation_request_id_and_number", unique: true
+    t.index ["volunteer_id"], name: "index_outreach_emails_on_volunteer_id"
+  end
+
   create_table "volunteers", force: :cascade do |t|
     t.datetime "access_revoked_at"
     t.boolean "admin", default: false, null: false
@@ -120,4 +133,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   add_foreign_key "donations", "events"
   add_foreign_key "donations", "volunteers"
   add_foreign_key "email_templates", "volunteers"
+  add_foreign_key "outreach_emails", "donation_requests"
+  add_foreign_key "outreach_emails", "volunteers"
 end

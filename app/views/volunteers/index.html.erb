@@ -55,12 +55,13 @@
                   <div class="flex flex-wrap gap-1">
                     <% status_counts = volunteer.donation_requests.open.group(:request_status).count %>
                     <% if status_counts.any? %>
-                      <% ordered_statuses = %w[unasked asked_once asked_twice asked_thrice offered] %>
+                      <% ordered_statuses = %w[unasked asked_once asked_twice asked_thrice asked_four_times offered] %>
                       <% status_classes_map = {
                            'unasked' => 'bg-gray-50 text-gray-600 ring-gray-500/10',
                            'asked_once' => 'bg-blue-50 text-blue-700 ring-blue-600/20',
                            'asked_twice' => 'bg-yellow-50 text-yellow-700 ring-yellow-600/20',
                            'asked_thrice' => 'bg-orange-50 text-orange-700 ring-orange-600/20',
+                           'asked_four_times' => 'bg-pink-50 text-pink-700 ring-pink-600/20',
                            'offered' => 'bg-purple-50 text-purple-700 ring-purple-600/20'
                          } %>
                       <% ordered_statuses.each do |status| %>

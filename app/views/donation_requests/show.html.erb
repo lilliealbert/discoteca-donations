@@ -112,12 +112,16 @@
         Copy
       </button>
     </div>
-    <header class="mt-8 mb-8">
-      <h2 class="text-3xl font-bold tracking-tight text-gray-900">Send this email</h2>
-      <div class="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3">
-        <p class="text-sm text-blue-800">Please add details! Your child's grade, your relationship to the business, their past donations, or ideas for what they might donate are all super helpful.</p>
-      </div>
-    </header>
+    <% if @donation_request.asked_four_times? %>
+      <p class="mt-8 mb-8 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800">You've sent all four emails, so there's nothing left to send. Thank you for sticking with it! If you hear back, update the status above.</p>
+    <% else %>
+      <header class="mt-8 mb-8">
+        <h2 class="text-3xl font-bold tracking-tight text-gray-900">Send this email</h2>
+        <div class="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3">
+          <p class="text-sm text-blue-800">Please add details! Your child's grade, your relationship to the business, their past donations, or ideas for what they might donate are all super helpful.</p>
+        </div>
+      </header>
+    <% end %>
     <div class="space-y-8">
       <% if @donation_request.unasked? %>
         <% if @donation_request.donor.staff? %>

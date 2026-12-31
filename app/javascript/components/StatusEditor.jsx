@@ -6,6 +6,7 @@ const STATUS_OPTIONS = [
   { value: 'asked_once', label: 'Asked once' },
   { value: 'asked_twice', label: 'Asked twice' },
   { value: 'asked_thrice', label: 'Asked thrice' },
+  { value: 'asked_four_times', label: 'Asked four times' },
   { value: 'no', label: 'No' },
   { value: 'yes', label: 'Yes' }
 ]
@@ -15,6 +16,7 @@ const STATUS_CLASSES = {
   asked_once: 'bg-blue-50 text-blue-700 ring-blue-600/20',
   asked_twice: 'bg-yellow-50 text-yellow-700 ring-yellow-600/20',
   asked_thrice: 'bg-orange-50 text-orange-700 ring-orange-600/20',
+  asked_four_times: 'bg-pink-50 text-pink-700 ring-pink-600/20',
   no: 'bg-red-50 text-red-700 ring-red-600/20',
   yes: 'bg-green-50 text-green-700 ring-green-600/20'
 }

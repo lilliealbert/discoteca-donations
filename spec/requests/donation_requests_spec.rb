@@ -180,6 +180,17 @@ RSpec.describe "DonationRequests", type: :request do
         expect(json["status"]).to eq("asked_once")
       end
 
+      it "records the fourth email and says there is nothing left to send" do
+        donation_request.update!(volunteer: volunteer, request_status: :asked_thrice)
+
+        patch donation_request_path(donation_request, format: :json), params: { donation_request: { request_status: "asked_four_times" } }
+        expect(donation_request.outreach_emails.pluck(:number)).to include(4)
+
+        get donation_request_path(donation_request)
+        expect(response.body).to include("sent all four emails")
+        expect(response.body).not_to include("Send this email")
+      end
+
       it "returns redirect_to when status changes to yes" do
         donation_request.update!(volunteer: volunteer, request_status: :asked_once)
 

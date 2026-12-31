@@ -7,6 +7,7 @@ class Volunteer < ApplicationRecord
   # Deleting an account must never take auction records with it.
   has_many :donation_requests, dependent: :restrict_with_error
   has_many :donations, dependent: :restrict_with_error
+  has_many :outreach_emails, dependent: :restrict_with_error
   has_many :email_templates, dependent: :destroy
 
   validates :name, presence: true

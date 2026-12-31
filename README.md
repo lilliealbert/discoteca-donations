@@ -130,17 +130,18 @@ bundle exec rspec
 | **Donor** | Individuals or businesses providing donations |
 | **Event** | Fundraising events (e.g., DiscoTECA 2026) |
 | **DonationRequest** | Tracks solicitation status for each donor/event |
+| **OutreachEmail** | Each email sent to a donor, recorded when the request's status changes |
 | **Donation** | Actual donations received with details |
 | **AuctionListing** | Auction item generated from a donation |
 
 ## Donation Request Workflow
 
 ```
-unasked → asked_once → asked_twice → asked_thrice → yes/no
-                                                      ↓
-                                                  Donation created
-                                                      ↓
-                                              AuctionListing generated
+unasked → asked_once → asked_twice → asked_thrice → asked_four_times → yes/no
+                                                                         ↓
+                                                                     Donation created
+                                                                         ↓
+                                                                 AuctionListing generated
 ```
 
 ## Tech Stack
