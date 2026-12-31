@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Public offers", type: :request do
   include Devise::Test::IntegrationHelpers
 
-  before { Event.create!(name: Event::CURRENT_AUCTION_NAME, date: Date.tomorrow) }
+  before { Event.create!(name: "DiscoTECA", year: 2026, current: true, date: Date.tomorrow) }
 
   def offer(website: nil, name: "Kind Koala")
     post public_offers_path, params: { donor: { name: name, website: website }, donation_request: { notes: "A basket" } }

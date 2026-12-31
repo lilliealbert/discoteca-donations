@@ -29,7 +29,8 @@
       <div
         data-donation-request-form
         data-donors="<%= @donors.map { |d| { id: d.id, name: d.name } }.to_json %>"
-        data-events="<%= @events.map { |e| { id: e.id, name: e.name } }.to_json %>"
+        data-events="<%= @events.map { |e| { id: e.id, name: e.title } }.to_json %>"
+        data-requested-donors="<%= @requested_donors.to_json %>"
         data-form-action="<%= donation_requests_path %>"
         data-selected-event-id="<%= @selected_event_id %>"
         data-current-volunteer="<%= { id: current_volunteer.id, name: current_volunteer.name, email: current_volunteer.email }.to_json %>"

@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe ListingGenerator do
   let(:donor) { Donor.create!(name: "Rose Quartz") }
-  let(:event) { Event.create!(name: "Beach City Fundraiser", date: Date.tomorrow) }
+  let(:event) { Event.create!(name: "Beach City Fundraiser", year: 2026, date: Date.tomorrow) }
   let(:volunteer) { Volunteer.create!(email: "pearl@crystalgems.com", password: "password123", name: "Pearl") }
   let(:donation) do
     Donation.create!(

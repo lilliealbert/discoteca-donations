@@ -4,7 +4,8 @@ Rails.application.routes.draw do
     sessions: "volunteers/sessions",
     passwords: "volunteers/passwords"
   }
-  resources :events, only: [:index, :show] do
+  resources :events, only: [:index, :show, :new, :create, :edit, :update] do
+    patch :make_current, on: :member
     resources :donations, only: [:index]
     get "auction_listings/export", to: "auction_listings#export", as: :export_auction_listings
     get "export_donation_requests", to: "events#export_donation_requests", as: :export_donation_requests

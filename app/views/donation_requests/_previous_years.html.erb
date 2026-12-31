@@ -1,0 +1,31 @@
+<%# locals: past_requests (by event, newest first), past_donations (by event id) %>
+<section class="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+  <header class="border-b border-gray-200 bg-gray-50/75 px-6 py-4">
+    <h2 class="text-lg font-semibold text-gray-900">Previous years</h2>
+  </header>
+  <div class="divide-y divide-gray-100">
+    <% past_requests.each do |event, requests| %>
+      <div class="px-6 py-5 sm:grid sm:grid-cols-3 sm:gap-4 text-sm">
+        <p class="font-medium text-gray-500"><%= event.title %></p>
+        <div class="mt-1 space-y-3 text-gray-900 sm:col-span-2 sm:mt-0">
+          <% requests.each do |request| %>
+            <div>
+              <p>
+                <%= link_to request.request_status&.humanize || "Unknown", donation_request_path(request), class: "font-medium text-indigo-600 hover:text-indigo-500" %>
+                <% if request.volunteer %>
+                  <span class="text-gray-600">&middot; Volunteer: <%= request.volunteer.name.presence || "No name" %></span>
+                <% end %>
+              </p>
+              <% if request.notes.present? %>
+                <p class="mt-1 whitespace-pre-wrap text-gray-600"><%= request.notes %></p>
+              <% end %>
+            </div>
+          <% end %>
+          <% past_donations.fetch(event.id, []).each do |donation| %>
+            <p>Donated: <%= link_to donation.short_description.presence || "(no description)", donation_path(donation), class: "text-indigo-600 hover:text-indigo-500" %></p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

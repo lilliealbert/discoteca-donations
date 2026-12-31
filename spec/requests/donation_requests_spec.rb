@@ -4,7 +4,7 @@ RSpec.describe "DonationRequests", type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:volunteer) { Volunteer.create!(email: "volunteer@example.com", password: "password123", name: "Test Volunteer") }
-  let(:event) { Event.create!(name: Event::CURRENT_AUCTION_NAME, date: Date.tomorrow) }
+  let(:event) { Event.create!(name: "DiscoTECA", year: 2026, current: true, date: Date.tomorrow) }
 
   before do
     sign_in volunteer, scope: :volunteer

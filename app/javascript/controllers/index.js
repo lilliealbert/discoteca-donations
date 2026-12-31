@@ -10,5 +10,8 @@ application.register("hello", HelloController)
 import SortableTableController from "./sortable_table_controller"
 application.register("sortable-table", SortableTableController)
 
+import DonorPickerController from "./donor_picker_controller"
+application.register("donor-picker", DonorPickerController)
+
 import ListingGeneratorController from "./listing_generator_controller"
 application.register("listing-generator", ListingGeneratorController)

@@ -13,7 +13,7 @@
       <header class="border-b border-gray-200 bg-gray-50/75 px-6 py-8">
         <h1 class="text-2xl font-bold tracking-tight text-gray-900">Edit Donation Request</h1>
         <p class="mt-2 text-base text-gray-600">
-          <%= @donation_request.donor.name %> for <%= @donation_request.event.name %>
+          <%= @donation_request.donor.name %> for <%= @donation_request.event.title %>
         </p>
       </header>
 
@@ -40,7 +40,7 @@
 
         <div class="px-6 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:items-center">
           <dt class="text-sm font-medium text-gray-500">Event</dt>
-          <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= @donation_request.event.name %></dd>
+          <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= @donation_request.event.title %></dd>
         </div>
 
         <div class="px-6 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:items-center">

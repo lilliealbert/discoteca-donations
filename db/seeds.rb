@@ -36,8 +36,9 @@ events = [
   { name: "Beach City Pride Parade", date: Date.today + 90 },
   { name: "Fish Stew Pizza Community Dinner", date: Date.today + 7 }
 ].map do |attrs|
-  Event.create!(attrs)
+  Event.create!(attrs.merge(year: attrs[:date].year))
 end
+events.first.make_current!
 
 # Create Donors (Beach City residents and businesses)
 puts "Creating donors..."

@@ -98,6 +98,16 @@ Migrations run automatically in the release phase. Keep a single Puma process (`
 
 Anyone can sign up and start helping right away. Admins should look over the Volunteers page now and then, and open any account they don't recognize and click "Revoke access"; it takes effect immediately and can be undone. To make someone an admin: `heroku run rails runner 'Volunteer.find_by!(email: "...").update_columns(admin: true)'`
 
+## Starting a New Auction Year
+
+An admin does this in the app, with no code changes:
+
+1. Archive donors who are gone, from each donor's edit page.
+2. Go to Events, then "Start new auction". Enter the name and year, and untick any donors to skip.
+   The date, venue and times are optional and can be added later with "Edit"; the email templates use them.
+
+The new event becomes the current auction right away. To switch back, open an older event and click "Make current".
+
 ## Running Tests
 
 ```bash

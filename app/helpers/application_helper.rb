@@ -7,4 +7,28 @@ module ApplicationHelper
 
     link_to website, url, target: "_blank", rel: "noopener noreferrer", **options
   end
+
+  # When the auction is, for the email templates: "on April 17, 2026", or
+  # just "in 2026" until the event has a date.
+  def auction_when(format = "on %B %-d, %Y")
+    event = template_event
+    return "this school year" unless event
+
+    event.date ? event.date.strftime(format) : "in #{event.year}"
+  end
+
+  # " at the Verdi Club from 6-10pm", leaving out whatever isn't set yet.
+  def auction_venue_and_hours
+    event = template_event
+    return unless event
+
+    venue = " at #{event.venue}" if event.venue
+    hours = " #{event.end_time ? "from" : "at"} #{event.hours}" if event.hours
+    "#{venue}#{hours}"
+  end
+
+  # The auction an email template is about.
+  def template_event
+    @donation_request&.event || Event.current
+  end
 end

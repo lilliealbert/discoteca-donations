@@ -1,0 +1,37 @@
+<% input_classes = "block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm px-3 py-2" %>
+<% if form.object.errors.any? %>
+  <div class="px-6 py-5">
+    <ul class="rounded-lg bg-red-50 p-4 border border-red-200 list-disc list-inside text-sm text-red-700">
+      <% form.object.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<div class="px-6 py-5 grid gap-4 sm:grid-cols-3">
+  <div>
+    <%= form.label :name, "Event name", class: "text-sm font-medium text-gray-500" %>
+    <%= form.text_field :name, required: true, class: "mt-1 #{input_classes}", data: { donor_picker_target: "name", action: "input->donor-picker#update" } %>
+  </div>
+  <div>
+    <%= form.label :year, class: "text-sm font-medium text-gray-500" %>
+    <%= form.number_field :year, required: true, min: 2000, max: 2100, class: "mt-1 #{input_classes}", data: { donor_picker_target: "year", action: "input->donor-picker#update" } %>
+  </div>
+  <div>
+    <%= form.label :date, "Date (optional)", class: "text-sm font-medium text-gray-500" %>
+    <%= form.date_field :date, class: "mt-1 #{input_classes}" %>
+  </div>
+  <div>
+    <%= form.label :venue, "Venue (optional)", class: "text-sm font-medium text-gray-500" %>
+    <%= form.text_field :venue, placeholder: "e.g. the Verdi Club", class: "mt-1 #{input_classes}" %>
+  </div>
+  <div>
+    <%= form.label :start_time, "Start time (optional)", class: "text-sm font-medium text-gray-500" %>
+    <%= form.time_field :start_time, include_seconds: false, class: "mt-1 #{input_classes}" %>
+  </div>
+  <div>
+    <%= form.label :end_time, "End time (optional)", class: "text-sm font-medium text-gray-500" %>
+    <%= form.time_field :end_time, include_seconds: false, class: "mt-1 #{input_classes}" %>
+  </div>
+</div>

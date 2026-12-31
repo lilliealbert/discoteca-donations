@@ -5,7 +5,7 @@ RSpec.describe "Account access", type: :request do
   let(:admin) { Volunteer.create!(email: "admin@example.com", password: password, name: "Admin", admin: true) }
   let(:volunteer) { Volunteer.create!(email: "vol@example.com", password: password, name: "Vol") }
 
-  before { Event.create!(name: Event::CURRENT_AUCTION_NAME, date: Date.tomorrow) }
+  before { Event.create!(name: "DiscoTECA", year: 2026, current: true, date: Date.tomorrow) }
 
   def log_in(account, with: password)
     post volunteer_session_path, params: { volunteer: { email: account.email, password: with } }

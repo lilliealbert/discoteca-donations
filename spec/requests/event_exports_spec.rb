@@ -6,7 +6,7 @@ RSpec.describe "Event exports", type: :request do
 
   let(:volunteer) { Volunteer.create!(email: "vol@example.com", password: "password123", name: "Vol") }
   let(:admin) { Volunteer.create!(email: "admin@example.com", password: "password123", name: "Admin", admin: true) }
-  let(:event) { Event.create!(name: Event::CURRENT_AUCTION_NAME, date: Date.tomorrow) }
+  let(:event) { Event.create!(name: "DiscoTECA", year: 2026, current: true, date: Date.tomorrow) }
 
   before do
     donor = Donor.create!(name: '=HYPERLINK("http://evil.example","x")', phone_number: "+1 415 555 0100")

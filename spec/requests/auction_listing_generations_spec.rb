@@ -5,7 +5,7 @@ RSpec.describe "AuctionListingGenerations", type: :request do
 
   let(:volunteer) { Volunteer.create!(email: "amethyst@crystalgems.com", password: "password123", name: "Amethyst") }
   let(:admin) { Volunteer.create!(email: "garnet@crystalgems.com", password: "password123", name: "Garnet", admin: true) }
-  let(:event) { Event.create!(name: Event::CURRENT_AUCTION_NAME, date: Date.tomorrow) }
+  let(:event) { Event.create!(name: "DiscoTECA", year: 2026, current: true, date: Date.tomorrow) }
   let(:donor) { Donor.create!(name: "Greg Universe") }
   let(:donation) do
     Donation.create!(

@@ -22,7 +22,7 @@ describe BulkDonationRequestImport do
   end
 
   it "makes a new donation request and updates donor contact info" do
-    expect { BulkDonationRequestImport.new(file, Event.create(name: "Cool Auction").id, "2025 Donation: ").import }.to change(DonationRequest, :count).by(3)
+    expect { BulkDonationRequestImport.new(file, Event.create(name: "Cool Auction", year: 2026).id, "2025 Donation: ").import }.to change(DonationRequest, :count).by(3)
     acrosports = Donor.where(name: "Acrosports").first
     expect(acrosports.email_address).to eq('info@acrosports.org')
     expect(acrosports.donor_type).to eq('business_nonprofit')
@@ -34,13 +34,13 @@ describe BulkDonationRequestImport do
   it "skips blank rows" do
     File.write(file.path, "\n,,\n", mode: "a")
     file.rewind
-    expect { described_class.new(file, Event.create(name: "Cool Auction").id, "").import }.to change(DonationRequest, :count).by(3)
+    expect { described_class.new(file, Event.create(name: "Cool Auction", year: 2026).id, "").import }.to change(DonationRequest, :count).by(3)
   end
 
   it "imports nothing and names the row when one is invalid" do
     File.write(file.path, "Bad Badger,,,,N/A\n", mode: "a")
     file.rewind
-    expect { described_class.new(file, Event.create(name: "Cool Auction").id, "").import }
+    expect { described_class.new(file, Event.create(name: "Cool Auction", year: 2026).id, "").import }
       .to raise_error(/Row 5 \(Bad Badger\).*Nothing was imported/)
     expect(Donor.pluck(:name)).to eq(["Abada Capoeira"])
     expect(DonationRequest.count).to eq(0)
@@ -48,7 +48,7 @@ describe BulkDonationRequestImport do
 
   context "if a volunteer email is listed" do
     it "assigns that volunteer" do
-      BulkDonationRequestImport.new(file, Event.create(name: "Cool Auction").id, "2025 Donation: ").import
+      BulkDonationRequestImport.new(file, Event.create(name: "Cool Auction", year: 2026).id, "2025 Donation: ").import
       zombie = Donor.where(name: "Zed (Zombie)").first
       expect(zombie.donor_type).to eq("staff")
       expect(zombie.donation_requests.last.volunteer.email).to eq("beep@boop.bop")

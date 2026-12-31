@@ -5,7 +5,7 @@ RSpec.describe "AuctionListings", type: :request do
 
   let(:volunteer) { Volunteer.create!(email: "volunteer@example.com", password: "password123", name: "Test Volunteer") }
   let(:admin) { Volunteer.create!(email: "admin@example.com", password: "password123", name: "Admin", admin: true) }
-  let(:event) { Event.create!(name: Event::CURRENT_AUCTION_NAME, date: Date.tomorrow) }
+  let(:event) { Event.create!(name: "DiscoTECA", year: 2026, current: true, date: Date.tomorrow) }
   let(:donor) { Donor.create!(name: "Generous Giraffe") }
   let(:donation) do
     Donation.create!(
@@ -315,7 +315,7 @@ RSpec.describe "AuctionListings", type: :request do
       end
 
       it "excludes listings from other events" do
-        other_event = Event.create!(name: "Era 3 Homeworld Gala", date: Date.tomorrow)
+        other_event = Event.create!(name: "Era 3 Homeworld Gala", year: 2026, date: Date.tomorrow)
         other_donation = Donation.create!(
           donor: donor,
           event: other_event,

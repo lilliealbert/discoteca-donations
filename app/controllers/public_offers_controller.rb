@@ -17,7 +17,7 @@ class PublicOffersController < ApplicationController
     ActiveRecord::Base.transaction do
       if @donor.save
         @donation_request.donor = @donor
-        @donation_request.event = Event.default_event.first
+        @donation_request.event = Event.current
         @donation_request.request_status = :offered
 
         if @donation_request.save

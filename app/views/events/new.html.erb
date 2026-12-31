@@ -1,0 +1,65 @@
+<% select_classes = "rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm px-3 py-2" %>
+<% small_button = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors cursor-pointer" %>
+<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  <header class="mb-8">
+    <h1 class="text-3xl font-bold tracking-tight text-gray-900">Start new auction</h1>
+    <p class="mt-2 text-base text-gray-600">
+      Creates the event and one donation request for each donor you tick. Requests start unasked, for volunteers to claim.
+      Archived donors aren't listed, so <%= link_to "archive anyone who's gone", donors_path, class: "text-indigo-600 hover:text-indigo-500" %> first.
+    </p>
+  </header>
+
+  <%= form_with model: @event, data: { controller: "donor-picker" } do |form| %>
+    <section class="mb-8 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <%= render "details_fields", form: form %>
+    </section>
+
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+      <%= select_tag nil, options_for_select(Donor.donor_types.map { |key, label| [label, key] } + [["No type", "none"]]),
+          include_blank: "All donor types", id: "type_filter", "aria-label": "Filter by donor type", class: select_classes,
+          data: { donor_picker_target: "type", action: "donor-picker#filter" } %>
+      <%= select_tag nil, options_for_select(PastResults::LABELS.map { |key, label| [label, key] }),
+          include_blank: "All past results", id: "result_filter", "aria-label": "Filter by past result", class: select_classes,
+          data: { donor_picker_target: "result", action: "donor-picker#filter" } %>
+      <button type="button" class="<%= small_button %>" data-action="donor-picker#tickShown">Tick all shown</button>
+      <button type="button" class="<%= small_button %>" data-action="donor-picker#untickShown">Untick all shown</button>
+      <span class="text-sm text-gray-500" data-donor-picker-target="shown"></span>
+    </div>
+
+    <%= hidden_field_tag "donor_ids[]", "", id: nil %>
+    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <table class="min-w-full" data-controller="sortable-table" data-sortable-table-storage-key-value="sortable-table:new-auction">
+        <thead>
+          <tr class="border-b border-gray-200 bg-gray-50">
+            <th scope="col" class="py-4 pl-6 pr-3"><span class="sr-only">Include</span></th>
+            <%= render "sortable_header", label: "Donor" %>
+            <%= render "sortable_header", label: "Type", css: "hidden md:table-cell" %>
+            <%= render "sortable_header", label: "Last result" %>
+            <%= render "sortable_header", label: "Donated", css: "hidden md:table-cell" %>
+          </tr>
+        </thead>
+        <tbody data-sortable-table-target="body" class="divide-y divide-gray-100">
+          <% @donors.each do |donor| %>
+            <% result = @past_results.for(donor) %>
+            <tr data-donor-picker-target="row" data-type="<%= donor.donor_type || "none" %>" data-result="<%= result.key %>">
+              <td class="py-3 pl-6 pr-3">
+                <%= check_box_tag "donor_ids[]", donor.id, @selected_ids.include?(donor.id), id: "donor_#{donor.id}",
+                    class: "rounded border-gray-300 text-indigo-600 focus:ring-indigo-500", data: { action: "donor-picker#update" } %>
+              </td>
+              <td class="px-6 py-3"><%= label_tag "donor_#{donor.id}", donor.name, class: "text-sm font-medium text-gray-900 cursor-pointer" %></td>
+              <td class="hidden md:table-cell px-6 py-3 text-sm text-gray-600"><%= Donor.donor_types[donor.donor_type] || "—" %></td>
+              <td class="px-6 py-3 text-sm text-gray-600"><%= [result.year, result.label].compact.join(": ") %></td>
+              <td class="hidden md:table-cell px-6 py-3 text-sm text-gray-600"><%= result.donated ? truncate(result.donated, length: 80) : "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sticky bottom-0 mt-4 flex items-center justify-end gap-4 rounded-xl border border-gray-200 bg-white px-6 py-4 shadow-lg">
+      <span class="mr-auto text-sm font-medium text-gray-700" data-donor-picker-target="count"></span>
+      <%= link_to "Cancel", events_path, class: "rounded-lg px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors" %>
+      <%= form.submit "Start auction", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

@@ -1,7 +1,7 @@
 class BulkImportsController < ApplicationController
   def new
     authorize :bulk_import
-    @events = Event.order(date: :desc)
+    @events = Event.newest_first
   end
 
   def create

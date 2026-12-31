@@ -7,7 +7,7 @@ const DONOR_TYPES = [
   { value: 'business_nonprofit', label: 'Business/Non-profit' }
 ]
 
-function DonationRequestForm({ donors, events, csrfToken, formAction, selectedEventId, currentVolunteer }) {
+function DonationRequestForm({ donors, events, requestedDonors, csrfToken, formAction, selectedEventId, currentVolunteer }) {
   const [createNewDonor, setCreateNewDonor] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errors, setErrors] = useState([])
@@ -33,6 +33,9 @@ function DonationRequestForm({ donors, events, csrfToken, formAction, selectedEv
   const handleNewDonorChange = (field, value) => {
     setNewDonor(prev => ({ ...prev, [field]: value }))
   }
+
+  const alreadyRequested = (requestedDonors[eventId] || []).includes(Number(donorId))
+  const eventName = events.find(event => String(event.id) === String(eventId))?.name
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -155,6 +158,11 @@ function DonationRequestForm({ donors, events, csrfToken, formAction, selectedEv
                 <option key={donor.id} value={donor.id}>{donor.name}</option>
               ))}
             </select>
+            {alreadyRequested && (
+              <p className="mt-2 text-sm text-gray-500">
+                FYI, this donor already has a request for {eventName}. Adding another is fine if they're making more than one donation.
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -333,6 +341,7 @@ function mountDonationRequestForm() {
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
   const donors = JSON.parse(container.dataset.donors || '[]')
   const events = JSON.parse(container.dataset.events || '[]')
+  const requestedDonors = JSON.parse(container.dataset.requestedDonors || '{}')
   const formAction = container.dataset.formAction
   const selectedEventId = container.dataset.selectedEventId
   const currentVolunteer = JSON.parse(container.dataset.currentVolunteer || 'null')
@@ -342,6 +351,7 @@ function mountDonationRequestForm() {
     <DonationRequestForm
       donors={donors}
       events={events}
+      requestedDonors={requestedDonors}
       csrfToken={csrfToken}
       formAction={formAction}
       selectedEventId={selectedEventId}

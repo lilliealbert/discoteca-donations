@@ -22,8 +22,8 @@
           <%= form.label :event_id, "Event", class: "text-sm font-medium text-gray-500" %>
           <div class="mt-1 sm:col-span-2 sm:mt-0">
             <%= form.select :event_id,
-                @events.map { |e| ["#{e.name} (#{e.date})", e.id] },
-                { prompt: "Select an event" },
+                @events.map { |e| [e.title, e.id] },
+                { prompt: "Select an event", selected: Event.current&.id },
                 class: "block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm px-3 py-2",
                 required: true %>
           </div>

@@ -2,7 +2,51 @@ require "csv"
 
 class EventsController < ApplicationController
   def index
-    @events = Event.order(date: :asc)
+    @events = Event.newest_first
+  end
+
+  def new
+    authorize Event
+    previous = Event.current
+    @event = Event.new(name: previous&.name, year: (previous&.year || Date.current.year - 1) + 1)
+    load_donor_picker
+    @selected_ids = @donors.ids.to_set
+  end
+
+  def create
+    authorize Event
+    @event = Event.new(event_params)
+    donor_ids = Array(params[:donor_ids]).map(&:to_i)
+
+    if StartAuction.new(@event, donor_ids).call
+      redirect_to @event, notice: "#{@event.title} is now the current auction, with #{helpers.pluralize(@event.donation_requests.count, "donation request")}."
+    else
+      load_donor_picker
+      @selected_ids = donor_ids.to_set
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  def edit
+    @event = Event.find(params[:id])
+    authorize @event
+  end
+
+  def update
+    @event = Event.find(params[:id])
+    authorize @event
+    if @event.update(event_params)
+      redirect_to @event, notice: "Event updated."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def make_current
+    @event = Event.find(params[:id])
+    authorize @event
+    @event.make_current!
+    redirect_to @event, notice: "#{@event.title} is now the current auction."
   end
 
   def show
@@ -44,7 +88,7 @@ class EventsController < ApplicationController
     end
 
     send_data csv_data,
-              filename: "donation_requests_#{@event.name.parameterize}_#{Date.current}.csv",
+              filename: "donation_requests_#{@event.title.parameterize}_#{Date.current}.csv",
               type: "text/csv"
   end
 
@@ -86,7 +130,18 @@ class EventsController < ApplicationController
     end
 
     send_data csv_data,
-              filename: "donations_#{@event.name.parameterize}_#{Date.current}.csv",
+              filename: "donations_#{@event.title.parameterize}_#{Date.current}.csv",
               type: "text/csv"
+  end
+
+  private
+
+  def event_params
+    params.require(:event).permit(:name, :year, :date, :venue, :start_time, :end_time)
+  end
+
+  def load_donor_picker
+    @donors = Donor.active.order(:name)
+    @past_results = PastResults.new(@donors)
   end
 end

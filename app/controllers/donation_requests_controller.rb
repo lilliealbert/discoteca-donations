@@ -10,14 +10,17 @@ class DonationRequestsController < ApplicationController
 
   def show
     authorize @donation_request
+    donor = @donation_request.donor
+    earlier = Event.where(year: ...@donation_request.event.year)
+    @past_requests = donor.donation_requests.where(event: earlier).includes(:event, :volunteer)
+                          .group_by(&:event).sort_by { |event, _| [-event.year, -event.id] }
+    @past_donations = donor.donations.where(event: earlier).group_by(&:event_id)
   end
 
   def new
     @donation_request = DonationRequest.new
     authorize @donation_request
-    @donors = Donor.active.order(:name)
-    @events = Event.order(date: :desc)
-    @selected_event_id = params[:event_id]
+    load_form_options
   end
 
   def create
@@ -30,8 +33,7 @@ class DonationRequestsController < ApplicationController
       if donor.save
         @donation_request.donor = donor
       else
-        @donors = Donor.active.order(:name)
-        @events = Event.order(date: :desc)
+        load_form_options
         @donation_request.errors.add(:base, "Could not create donor: #{donor.errors.full_messages.join(', ')}")
         return render :new, status: :unprocessable_content
       end
@@ -43,8 +45,7 @@ class DonationRequestsController < ApplicationController
     if @donation_request.save
       redirect_to @donation_request, notice: "Donation request created successfully."
     else
-      @donors = Donor.active.order(:name)
-      @events = Event.order(date: :desc)
+      load_form_options
       render :new, status: :unprocessable_content
     end
   end
@@ -90,6 +91,14 @@ class DonationRequestsController < ApplicationController
   end
 
   private
+
+  def load_form_options
+    @donors = Donor.active.order(:name)
+    @events = Event.newest_first
+    @selected_event_id = params[:event_id].presence || Event.current&.id
+    # { event_id => [donor_ids] }, so the form can mention an existing request.
+    @requested_donors = DonationRequest.distinct.pluck(:event_id, :donor_id).group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
+  end
 
   def set_donation_request
     @donation_request = DonationRequest.find(params[:id])

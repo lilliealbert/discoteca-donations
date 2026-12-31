@@ -26,8 +26,8 @@ class VolunteersController < ApplicationController
 
   def dashboard
     @volunteer = current_volunteer
-    @donation_requests = @volunteer.donation_requests.joins(:event).open.where(events: { name: Event::CURRENT_AUCTION_NAME }).includes(:donor, :event)
-    @donations = @volunteer.donations.joins(:event).where(events: { name: Event::CURRENT_AUCTION_NAME }).includes(:donor, :event)
+    @donation_requests = @volunteer.donation_requests.joins(:event).open.where(events: { current: true }).includes(:donor, :event)
+    @donations = @volunteer.donations.joins(:event).where(events: { current: true }).includes(:donor, :event)
   end
 
   private

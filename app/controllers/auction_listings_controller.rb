@@ -46,7 +46,7 @@ class AuctionListingsController < ApplicationController
 
     filename_suffix = params[:preview] ? "_preview" : ""
     send_data csv_data,
-              filename: "auction_listings_#{@event.name.parameterize}_#{Date.current}#{filename_suffix}.csv",
+              filename: "auction_listings_#{@event.title.parameterize}_#{Date.current}#{filename_suffix}.csv",
               type: "text/csv"
   end
 

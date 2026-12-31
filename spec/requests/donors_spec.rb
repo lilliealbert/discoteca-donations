@@ -4,7 +4,7 @@ RSpec.describe "Archiving donors", type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:volunteer) { Volunteer.create!(email: "vol@example.com", password: "password123", name: "Vol") }
-  let!(:event) { Event.create!(name: Event::CURRENT_AUCTION_NAME, date: Date.tomorrow) }
+  let!(:event) { Event.create!(name: "DiscoTECA", year: 2026, current: true, date: Date.tomorrow) }
   let!(:open_shop) { Donor.create!(name: "Open Otter Books") }
   let!(:closed_shop) { Donor.create!(name: "Closed Cat Cafe", archived: true) }
 

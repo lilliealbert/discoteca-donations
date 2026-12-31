@@ -1,0 +1,14 @@
+<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+  <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    <header class="border-b border-gray-200 bg-gray-50/75 px-6 py-8">
+      <h1 class="text-2xl font-bold tracking-tight text-gray-900">Edit event</h1>
+    </header>
+    <%= form_with model: @event, class: "divide-y divide-gray-100" do |form| %>
+      <%= render "details_fields", form: form %>
+      <div class="px-6 py-5 flex items-center justify-end gap-3">
+        <%= link_to "Cancel", event_path(@event), class: "rounded-lg px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors" %>
+        <%= form.submit "Save changes", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer" %>
+      </div>
+    <% end %>
+  </article>
+</div>

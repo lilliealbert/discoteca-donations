@@ -8,7 +8,7 @@
             <%= link_to new_public_offer_path, class: "whitespace-nowrap rounded-lg bg-white text-sm font-semibold text-gray-700 border border-gray-300 px-4 py-2 hover:bg-gray-50 transition-colors", target: "_blank" do %>
               💖 Offer a Donation 💖
             <% end %>
-            <%= link_to new_donation_request_path(event: Event.default_event.first), class: "whitespace-nowrap rounded-lg bg-white text-sm font-semibold text-gray-700 border border-gray-300 px-4 py-2 hover:bg-gray-50 transition-colors", target: "_blank" do %>
+            <%= link_to new_donation_request_path(event_id: Event.current), class: "whitespace-nowrap rounded-lg bg-white text-sm font-semibold text-gray-700 border border-gray-300 px-4 py-2 hover:bg-gray-50 transition-colors", target: "_blank" do %>
               Add a donation request
             <% end %>
           </div>
@@ -18,7 +18,9 @@
             <li>The templates on the donation request page will update as you update the status; you can see all the templates in the <%= link_to "Template Zone", templates_path %>. Please customize!</li>
             <li>It's <span class="italic">really</span> helpful if you update the status of your requests as you send emails; just click on the little pencil icon below.</li>
             <li>Add notes please ✏️</li>
-            <li>You can claim more donation requests <%= link_to "right over here", event_path(Event.where(events: {name: Event::CURRENT_AUCTION_NAME}).first) %> 🙏🏼</li>
+            <% if (current_auction = Event.current) %>
+              <li>You can claim more donation requests <%= link_to "right over here", event_path(current_auction) %> 🙏🏼</li>
+            <% end %>
           </ul>
         </p>
       </header>

@@ -1,0 +1,8 @@
+<th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-600 cursor-pointer select-none group/header <%= local_assigns[:css] %>" data-sortable-table-target="header" data-column-key="<%= label.parameterize %>" data-action="click->sortable-table#sort">
+  <span class="inline-flex items-center">
+    <%= label %>
+    <svg data-sort-icon class="ml-1 h-4 w-4 text-gray-400 opacity-0 group-hover/header:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" />
+    </svg>
+  </span>
+</th>

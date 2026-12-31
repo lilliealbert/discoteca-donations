@@ -116,7 +116,7 @@
                 <tr class="<%= 'border-t border-gray-100' unless index.zero? %> hover:bg-gray-50/50 transition-colors">
                   <td class="py-5 pl-6 pr-3">
                     <%= link_to event_path(request.event), class: "text-sm font-medium text-gray-900 hover:text-indigo-600" do %>
-                      <%= request.event.name %>
+                      <%= request.event.title %>
                     <% end %>
                   </td>
                   <td class="hidden md:table-cell px-6 py-5">
@@ -142,7 +142,7 @@
                   </td>
                   <td class="py-5 pr-6 text-right">
                     <%= link_to donation_request_path(request), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" do %>
-                      View<span class="sr-only">, <%= request.event.name %></span>
+                      View<span class="sr-only">, <%= request.event.title %></span>
                     <% end %>
                   </td>
                 </tr>
@@ -204,7 +204,7 @@
                   </td>
                   <td class="px-6 py-5">
                     <%= link_to event_path(donation.event), class: "text-sm text-indigo-600 hover:text-indigo-500" do %>
-                      <%= donation.event.name %>
+                      <%= donation.event.title %>
                     <% end %>
                   </td>
                   <td class="hidden md:table-cell px-6 py-5">
