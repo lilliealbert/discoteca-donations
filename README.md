@@ -102,6 +102,16 @@ These send through the Mailgun add-on (`heroku addons:create mailgun:starter`), 
 2. Once it's verified, create an SMTP credential for that subdomain in Mailgun and set it on Heroku as `MAILGUN_SMTP_LOGIN` and `MAILGUN_SMTP_PASSWORD`. The add-on may leave these blank.
 3. `heroku config:set APP_HOST=your-app.herokuapp.com MAIL_FROM=donations@mail.your-domain.org`. `APP_HOST` is the site's address without `https://`.
 
+### Weekly reminder emails
+
+On Mondays, volunteers get an email if they have donors to follow up with, or donors they claimed a week ago and never emailed. It uses the same Mailgun setup as password resets, so get that working first.
+
+1. `heroku addons:create scheduler:standard`, then `heroku addons:open scheduler`
+2. Add a job that runs `bin/rails weekly_digest:send` **every day at 4:00 PM UTC** (8 or 9am in San Francisco). It only sends on Mondays, or on Tuesdays to anyone Monday's run missed.
+3. To check it works, send yourself one right away: `heroku run "bin/rails 'weekly_digest:test[you@example.com]'"`. You need at least one donor who's due.
+
+Reminders stop after the auction's date. Volunteers can turn them off from the email or their account page.
+
 ### Volunteer accounts
 
 Anyone can sign up and start helping right away. Admins should look over the Volunteers page now and then, and open any account they don't recognize and click "Revoke access"; it takes effect immediately and can be undone. To make someone an admin: `heroku run rails runner 'Volunteer.find_by!(email: "...").update_columns(admin: true)'`

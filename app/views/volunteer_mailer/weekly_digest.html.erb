@@ -1,0 +1,27 @@
+<p>Hi <%= @digest.volunteer.name.presence || "there" %>,</p>
+
+<p>Thank you for helping with <%= @digest.event.title %>! Here's who's ready to hear from you. The emails are already written, so each one should only take a minute.</p>
+
+<% [
+     ["Time to follow up", @digest.follow_ups],
+     ["Waiting for a first email", @digest.unstarted]
+   ].each do |title, requests| %>
+  <% next if requests.empty? %>
+  <h3><%= title %> (<%= requests.size %>)</h3>
+  <ul>
+    <% requests.first(VolunteerMailer::MAX_LISTED).each do |request| %>
+      <li>
+        <%= link_to request.donor.name, donation_request_url(request, anchor: "next-step") %><% if (summary = outreach_row_summary(request)).present? %><br><%= summary %><% end %>
+      </li>
+    <% end %>
+    <% if requests.size > VolunteerMailer::MAX_LISTED %>
+      <li><%= link_to "See #{requests.size - VolunteerMailer::MAX_LISTED} more on your dashboard", root_url %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p><%= link_to "Open your dashboard", root_url %></p>
+
+<p>Already emailed someone, or heard back? Update them in the app and we'll stop reminding you about them. If you can't get to someone, just reply to this email and we'll find another volunteer.</p>
+
+<p style="color: #6b7280; font-size: 12px;">You're getting this because you've claimed donors for the auction. <%= link_to "Stop these weekly reminders", @opt_out_url, style: "color: #6b7280;" %></p>

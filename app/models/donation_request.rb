@@ -66,6 +66,11 @@ class DonationRequest < ApplicationRecord
     local_date(last_recorded_email.sent_at) if last_recorded_email
   end
 
+  # Requests claimed before this was recorded fall back to their last update.
+  def claimed_on
+    local_date(claimed_at || updated_at)
+  end
+
   def in_conversation_on
     local_date(in_conversation_at) if in_conversation_at
   end

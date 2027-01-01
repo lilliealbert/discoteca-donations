@@ -12,6 +12,10 @@ class Volunteer < ApplicationRecord
 
   validates :name, presence: true
 
+  # For the link in weekly reminders. Doesn't expire, since people unsubscribe
+  # from old emails too.
+  generates_token_for :digest_opt_out
+
   # Devise checks this at login and on every request, so revoking access also
   # ends existing sessions.
   def active_for_authentication?
@@ -20,6 +24,16 @@ class Volunteer < ApplicationRecord
 
   def inactive_message
     access_revoked? ? :access_revoked : super
+  end
+
+  # Lets the account page use a checkbox.
+  def weekly_digest
+    digest_opted_out_at.nil?
+  end
+  alias_method :weekly_digest?, :weekly_digest
+
+  def weekly_digest=(value)
+    self.digest_opted_out_at = ActiveModel::Type::Boolean.new.cast(value) ? nil : (digest_opted_out_at || Time.current)
   end
 
   def access_revoked?

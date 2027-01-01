@@ -1,0 +1,26 @@
+Hi <%= raw(@digest.volunteer.name.presence || "there") %>,
+
+Thank you for helping with <%= raw @digest.event.title %>! Here's who's ready to hear from you. The emails are already written, so each one should only take a minute.
+<% [
+     ["Time to follow up", @digest.follow_ups],
+     ["Waiting for a first email", @digest.unstarted]
+   ].each do |title, requests| -%>
+<% next if requests.empty? -%>
+
+<%= title.upcase %> (<%= requests.size %>)
+
+<% requests.first(VolunteerMailer::MAX_LISTED).each do |request| -%>
+- <%= raw [request.donor.name, outreach_row_summary(request).presence].compact.join(": ") %>
+  <%= raw donation_request_url(request, anchor: "next-step") %>
+<% end -%>
+<% if requests.size > VolunteerMailer::MAX_LISTED -%>
+- And <%= requests.size - VolunteerMailer::MAX_LISTED %> more on your dashboard
+<% end -%>
+<% end -%>
+
+Your dashboard: <%= raw root_url %>
+
+Already emailed someone, or heard back? Update them in the app and we'll stop reminding you about them. If you can't get to someone, just reply to this email and we'll find another volunteer.
+
+You're getting this because you've claimed donors for the auction. Stop these weekly reminders:
+<%= raw @opt_out_url %>
